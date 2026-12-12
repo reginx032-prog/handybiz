@@ -268,6 +268,8 @@ function initCalculator() {
     });
   }
 
+  const agentExample = new URLSearchParams(location.search).get('przyklad') === 'agent';
+
   function loadProfile(reset) {
     const profile = companyProfiles[selection('size')];
     if (reset) {
@@ -280,7 +282,15 @@ function initCalculator() {
         bill.select.value = 'keep';
         bill.users = null;
       }
-      addTask('erp', profile.people);
+      if (agentExample) {
+        const hourlyCost = 80;
+        const monthlyCost = hourlyCost * 8 * readCostNumber(byId('days'));
+        const salary = monthlyCost / (1 + readCostNumber(byId('burden')) / 100);
+        byId('salary').value = salary.toFixed(2).replace('.', ',');
+        addTask('ai', profile.people);
+      } else {
+        addTask('erp', profile.people);
+      }
       syncTasks();
     } else {
       const firstCount = readCostNumber(tasks[0].count);

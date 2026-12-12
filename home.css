@@ -1059,6 +1059,19 @@ h2.title {
     filter .82s cubic-bezier(.16, 1, .3, 1);
   will-change: transform, opacity, filter;
 }
+.service-showcase-sub strong { color: var(--text); }
+.service-showcase-sub a {
+  display: block;
+  width: fit-content;
+  color: var(--accent);
+  text-underline-offset: .2em;
+}
+.service-showcase-sub a:is(:hover, :focus-visible) { color: var(--text); }
+.service-showcase-copy:focus-within .service-showcase-sub {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
 .service-showcase-copy:not(.service-intro-ready) .service-label-line {
   opacity: 0;
   transform: translate3d(-360px, 0, 0);
