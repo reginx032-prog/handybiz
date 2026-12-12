@@ -2562,6 +2562,11 @@ html:has(.talk-dialog[open]) { overflow: hidden; }
 .talk-fields .form { gap: 16px; }
 .talk-fields .form-ctrl { background-color: #161616; border-radius: 9px; }
 .talk-fields textarea.form-ctrl { min-height: 88px; height: 100px; }
+.talk-fields textarea.form-ctrl:not(:placeholder-shown) {
+  field-sizing: content;
+  height: auto;
+  max-height: 16rem;
+}
 .talk-fields .form-privacy { text-wrap: balance; }
 .talk-fields .form-privacy a { color: #fff; }
 .talk-fields .form-submit { min-height: 50px; border-radius: 999px; letter-spacing: -.015em; font-size: 1rem; }

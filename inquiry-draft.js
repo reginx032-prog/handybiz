@@ -68,7 +68,6 @@
     let lastDraft = '';
 
     function updateDraft(event) {
-      if (form.closest('dialog') && !lastDraft) return;
       const lang = document.documentElement.lang === 'en' ? 'en' : 'pl';
       const en = lang === 'en';
       const agent = topic.value === 'agent-ai' ? selectedAgent : null;
