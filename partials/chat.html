@@ -1,0 +1,33 @@
+<button id="hb-chat-launch" type="button" aria-label="Zapytaj o ofertę HANDYBIZ" aria-haspopup="dialog" aria-controls="hb-chat" aria-expanded="false" hidden>
+  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <path d="M16 3C8 3 2 8.3 2 15c0 3.9 1.8 7 5.1 9.3l-1 4.2a.8.8 0 0 0 1.1.9l5.4-2.7c1.1.2 2.2.3 3.4.3 8 0 14-5.3 14-12S24 3 16 3Z" fill="currentColor"/>
+    <g fill="#e5c689"><circle cx="10" cy="15" r="1.65"/><circle cx="16" cy="15" r="1.65"/><circle cx="22" cy="15" r="1.65"/></g>
+  </svg>
+</button>
+<dialog id="hb-chat" aria-labelledby="hb-chat-title" data-answers="chat-answers.js" data-knowledge="chat-data.json">
+  <div class="hb-head">
+    <img src="assets/responsive/mark-144.webp" width="44" height="44" loading="lazy" alt="">
+    <div><strong id="hb-chat-title"></strong><small class="hb-caption"></small></div>
+    <button class="hb-close" type="button" aria-label="Zamknij czat" autofocus>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg>
+    </button>
+  </div>
+  <div class="hb-scroll">
+    <div class="hb-start">
+      <p class="hb-greeting"></p>
+      <p class="hb-help"></p>
+    </div>
+    <div class="hb-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <div class="hb-choices"></div>
+  </div>
+  <div class="hb-bottom">
+    <form class="hb-composer" method="dialog" autocomplete="off">
+      <input type="text" maxlength="400" required aria-label="Twoje pytanie" enterkeyhint="send">
+      <button type="submit" aria-label="Wyślij pytanie">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+      </button>
+    </form>
+    <a class="hb-contact" href="kontakt.html#contact-form"></a>
+  </div>
+</dialog>
+<script defer src="site-chat.js"></script>

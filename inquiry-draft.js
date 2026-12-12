@@ -103,6 +103,11 @@
 
     if (selectedAgent && !topic.value) topic.value = 'agent-ai';
     if (compareSystem && !topic.value) topic.value = 'aplikacja';
+    const requested = params.get('temat');
+    if (form.classList.contains('contact-page__form') && !topic.value && Object.hasOwn(topics, requested)
+        && Array.from(topic.options).some(option => option.value === requested)) {
+      topic.value = requested;
+    }
     topic.addEventListener('change', updateDraft);
     for (const field of [email, phone]) {
       field.addEventListener('input', updateDraft);

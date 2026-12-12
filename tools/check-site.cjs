@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const { randomUUID } = require('node:crypto');
-const { publicFiles, privateContent, checkRecipient, withQuestions } = require('./build-site.cjs');
+const { publicFiles, privateContent, checkRecipient, withQuestions, chatKnowledge, withChat } = require('./build-site.cjs');
 const { companyProfiles, profileForStaff, processes, billPlan, billMetric, scaleInvoice, compareAgent, estimateCost, readCostNumber } = require('../kalkulator.js');
 
 const root = path.join(__dirname, '..');
@@ -307,7 +307,7 @@ test('Adresy w mapie witryny, danych strukturalnych i indeksie tekstowym są sp�
 });
 
 test('Pliki pomocnicze i konfiguracja nie zawierają prywatnych danych', () => {
-  const files = ['vercel.json', 'README.md', 'partials/offer-menu.html', 'partials/footer.html',
+  const files = ['vercel.json', 'README.md', 'partials/offer-menu.html', 'partials/footer.html', 'partials/chat.html',
     'tools/preview.cjs', 'tools/sync-footer.cjs', 'tools/sync-offer-menu.cjs', 'tools/check-site.cjs'];
   for (const file of files) {
     const source = read(file);
@@ -350,6 +350,55 @@ test('Odpowiedzi w danych strukturalnych wynikają z widocznych pytań', () => {
     const titles = Array.from(faq.matchAll(/<summary>([^<]+)<\/summary>/g), m => m[1].trim());
     assert.deepEqual(questions.map(q => q.name), titles, file);
     assert.ok(questions.every(q => q.acceptedAnswer.text && !q.acceptedAnswer.text.includes('<')), file);
+  }
+});
+
+test('Podstrony formularzy nie zawierają czatu ani odwołań do jego zasobów', () => {
+  const chat = read('partials/chat.html');
+  for (const page of ['kontakt.html', 'bezplatna-konsultacja.html']) {
+    const source = read(page);
+    assert.equal(withChat(page, source, chat), source);
+  }
+  for (const page of ['index.html', 'oferta-agenci-ai.html']) {
+    assert.match(withChat(page, read(page), chat), /id="hb-chat-launch"/);
+  }
+});
+
+test('Asystent odtwarza opublikowane odpowiedzi i odsyła do właściwych sekcji', async () => {
+  const { createAssistant } = await import('../chat-answers.js');
+  const entries = chatKnowledge(publicFiles());
+  const reply = createAssistant(entries);
+  assert.ok(entries.length >= 90);
+  for (const entry of entries) {
+    const [page, anchor] = entry.url.split('#');
+    assert.ok(read(page).includes('id="' + anchor + '"'), entry.url);
+    assert.doesNotMatch(entry.text, /[<>]/);
+    const context = page === 'oferta-automatyzacja.html' ? 'systems' : page === 'oferta-aplikacje.html' ? 'apps' : undefined;
+    const result = reply(entry.title, context);
+    assert.equal(result.text, entry.text, entry.title);
+    assert.equal(result.url, entry.url, entry.title);
+  }
+});
+
+test('Asystent rozpoznaje tematy formularza, dopytania i brak danych w ofercie', async () => {
+  const { createAssistant } = await import('../chat-answers.js');
+  const entries = chatKnowledge(publicFiles());
+  const reply = createAssistant(entries);
+  const form = read('kontakt.html');
+  for (const title of reply('Oferta').options) {
+    const result = reply(title);
+    assert.ok(form.includes('<option value="' + result.topic + '">'), title);
+    for (const option of result.options) assert.ok(!reply(option, result.key).handoff, option);
+  }
+  assert.equal(reply('Sklep B2B').topic, 'sklep');
+  assert.equal(reply('A ile to kosztuje?', 'shop').text, reply('Ile kosztuje sklep?').text);
+  assert.match(reply('Agent telefoniczny w weekend').url, /#agent-tomasz$/);
+  assert.match(reply('Czy aplikacja działa bez internetu?').text, /poza zasięgiem/);
+  assert.match(createAssistant(entries, true)('How much does an AI agent cost?').text, /quote/);
+  for (const q of ['Pogoda', 'Ile kosztuje pizza?', 'Gwarancja na ERP', 'Czy zrobicie stronę na jutro?', '<div>AI</div>']) {
+    const result = reply(q, 'ai');
+    assert.equal(result.handoff, true, q);
+    assert.match(result.text, /spotkaniu online/);
   }
 });
 

@@ -16,6 +16,14 @@ Statyczne strony HTML, CSS i JavaScript. Podgląd i testy korzystają z Node.js 
 - [Filtr antyspamowy Web3Forms](https://docs.web3forms.com/getting-started/customizations/spam-protection) działa po stronie dostawcy. W przeglądarce sprawdzamy dodatkowo ukryte pole botcheck, adres e-mail i numer telefonu.
 - W panelu Web3Forms w sekcji **Block Spam** pozostaw wyłączony wymóg interaktywnej weryfikacji. Po zmianie konfiguracji sprawdź dostarczenie wiadomości do skrzynki.
 
+## Asystent HANDYBIZ
+
+Skrypt budujący wstawia `partials/chat.html` i tworzy indeks odpowiedzi z publicznych opisów usług, profili agentów i FAQ. Pomija podstrony z formularzem. Na stronie głównej i w kalkulatorze chmurka znika, kiedy widać pola do wypełnienia.
+
+Po otwarciu okna przeglądarka pobiera indeks i moduł `chat-answers.js`. Dopasowanie pytań odbywa się lokalnie. Zamknięcie okna usuwa rozmowę. Do formularza trafia wyłącznie wybrany temat. Wiadomość wysyła użytkownik.
+
+Przy zmianie oferty sprawdź też skrócone opisy, powiązania nagłówków i warianty angielskie w `chat-answers.js`. Nowe tematy powinny mieć odpowiednik w formularzu kontaktowym i w `inquiry-draft.js`.
+
 ## Utrzymanie
 
 - Po zmianie menu w `partials/offer-menu.html` uruchom `node tools/sync-offer-menu.cjs`. Dla stopki służy do tego `node tools/sync-footer.cjs`. Odnośniki są dostępne w statycznym HTML.

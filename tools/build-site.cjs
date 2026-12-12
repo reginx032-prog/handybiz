@@ -4,7 +4,8 @@ const { createHash } = require('node:crypto');
 
 const root = fs.realpathSync(path.resolve(__dirname, '..'));
 const origin = 'https://www.handybiz.pl';
-const publicDocs = ['robots.txt', 'sitemap.xml', 'llms.txt', 'og-image.png', 'handybiz-mark-cut.png', 'assets/fonts/OFL.txt'];
+const publicDocs = ['robots.txt', 'sitemap.xml', 'llms.txt', 'og-image.png', 'handybiz-mark-cut.png', 'assets/fonts/OFL.txt',
+  'site-chat.css', 'site-chat.js', 'chat-answers.js'];
 const media = /\.(?:png|jpe?g|webp|svg|mp4|woff2?)$/i;
 const inquiryPages = ['index.html', 'kontakt.html', 'bezplatna-konsultacja.html'];
 const submissionUrl = 'https://api.web3forms.com/submit';
@@ -126,16 +127,38 @@ function versionedName(file, bytes) {
   return file.slice(0, -path.extname(file).length) + '.' + digest + path.extname(file);
 }
 
+function details(html) {
+  const plain = text => text.replace(/<\/p>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  return Array.from(html.matchAll(/<details\b[^>]*>\s*<summary>([^]*?)<\/summary>([^]*?)<\/details>/g),
+    ([, title, answer]) => ({ title: plain(title), text: plain(answer) }));
+}
+
+// Only service descriptions, FAQ answers and agent profiles enter the chat index.
+function chatKnowledge(files) {
+  const entries = [];
+  for (const file of files) {
+    if (!/^(?:oferta-[a-z-]+|bezplatna-konsultacja)\.html$/.test(file)) continue;
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    for (const [, section, content] of html.matchAll(/<section\b[^>]*\bid="(faq|zakres|przyklady)"[^>]*>([^]*?)<\/section>/g)) {
+      for (const item of details(content)) entries.push({ ...item, url: file + '#' + section });
+    }
+    for (const [, id, profile] of html.matchAll(/<article class="agents-profile" id="(agent-[a-z]+)"[^>]*>([^]*?)<\/article>/g)) {
+      const title = profile.match(/<h3[^>]*>([^<]+)<\/h3>/)?.[1];
+      const text = profile.match(/<\/ul>\s*<p>([^<]+)<\/p>/)?.[1];
+      if (!title || !text) throw new Error('Review profile ' + id);
+      entries.push({ title, text, url: file + '#' + id });
+    }
+  }
+  return entries;
+}
+
 // Keep the machine-readable answers in sync with the published, visible FAQ.
 function withQuestions(html) {
   const faq = html.match(/<section\b[^>]*\bid="faq"[^>]*>([^]*?)<\/section>/)?.[1];
   if (!faq) return html;
-  const plain = text => text.replace(/<\/p>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-  const questions = Array.from(faq.matchAll(/<details\b[^>]*>\s*<summary>([^]*?)<\/summary>([^]*?)<\/details>/g),
-    ([, title, answer]) => ({
-      '@type': 'Question', name: plain(title),
-      acceptedAnswer: { '@type': 'Answer', text: plain(answer) }
-    }));
+  const questions = details(faq).map(({ title, text }) => ({
+    '@type': 'Question', name: title, acceptedAnswer: { '@type': 'Answer', text }
+  }));
   if (!questions.length || questions.length !== (faq.match(/<details\b/g) || []).length ||
       questions.some(q => !q.name || !q.acceptedAnswer.text)) throw new Error('Review FAQ markup');
   return html.replace(/(<script type="application\/ld\+json">)([^]*?)(<\/script>)/, (_, open, data, close) => {
@@ -146,10 +169,21 @@ function withQuestions(html) {
   });
 }
 
+function withChat(name, html, chat) {
+  if (name !== 'index.html' && /<form\b/i.test(html)) return html;
+  return html
+    .replace('</head>', '  <link rel="stylesheet" href="site-chat.css">\n</head>')
+    .replace('</body>', () => chat + '\n</body>');
+}
+
 function buildSite() {
   const files = publicFiles();
   const versions = new Map();
   const styles = new Map();
+  const chat = fs.readFileSync(path.join(root, 'partials/chat.html'), 'utf8');
+  const knowledge = JSON.stringify(chatKnowledge(files));
+  if (privateContent.some(pattern => pattern.test(chat) || pattern.test(knowledge))) throw new Error('Review chat content');
+  versions.set('chat-data.json', versionedName('chat-data.json', knowledge));
   // Hash assets first so a font or image change also invalidates the stylesheet.
   for (const file of files) {
     const versionedMedia = media.test(file) && /^(?:assets\/(?:fonts|agents|responsive|partners)\/|handybiz-hand-white\.)/.test(file);
@@ -178,9 +212,9 @@ function buildSite() {
     if (styles.has(name)) {
       fs.writeFileSync(target, styles.get(name));
     } else if (name.endsWith('.html')) {
-      const html = withQuestions(fs.readFileSync(source, 'utf8'))
+      const html = withChat(name, withQuestions(fs.readFileSync(source, 'utf8')), chat)
         .replace(/href="index\.html(?=[#"])/g, 'href="/')
-        .replace(/\b(src|href|poster)="([\w./-]+)(?:\?[^"]*)?"/g,
+        .replace(/\b(src|href|poster|data-answers|data-knowledge)="([\w./-]+)(?:\?[^"]*)?"/g,
           (match, attr, src) => versions.has(src) ? attr + '="' + versions.get(src) + '"' : match)
         .replace(/\bsrcset="([^"]+)"/g, (_, list) =>
           'srcset="' + list.replace(/[\w./-]+(?=\s+\d+[wx])/g, src => versions.get(src) || src) + '"');
@@ -189,9 +223,10 @@ function buildSite() {
       fs.copyFileSync(source, target);
     }
   }
-  console.log('Built ' + files.size + ' public files in dist');
+  fs.writeFileSync(path.join(output, versions.get('chat-data.json')), knowledge);
+  console.log('Built ' + (files.size + 1) + ' public files in dist');
   return output;
 }
 
-module.exports = { buildSite, publicFiles, privateContent, checkRecipient, withQuestions };
+module.exports = { buildSite, publicFiles, privateContent, checkRecipient, withQuestions, chatKnowledge, withChat };
 if (require.main === module) buildSite();
