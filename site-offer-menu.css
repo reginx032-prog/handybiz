@@ -68,7 +68,10 @@ body.offer-preview-open .offer-dropdown {
   background: linear-gradient(110deg, #101314 4%, #0c1011 52%, #030707);
 }
 .offer-menu-content a.offer-menu-card--erp {
-  background-image: linear-gradient(90deg, #101314 4%, rgba(16,19,20,.93) 31%, rgba(16,19,20,.18) 85%), url('assets/videos/automation-poster.jpg');
+  background-image:
+    linear-gradient(90deg, #101314 4%, rgba(16,19,20,.93) 31%, rgba(16,19,20,.18) 85%),
+    radial-gradient(ellipse 15% 20% at 95% 90%, #010403 68%, transparent),
+    url('assets/videos/automation-poster.jpg');
   background-size: cover;
   background-position: center;
 }
