@@ -181,6 +181,12 @@ if (location.hash === "#pakiety") location.replace("#oferta");
   const viewport = document.querySelector('.hero-partners-viewport');
   const track = viewport.querySelector('.hero-partners-track');
   const [original, duplicate] = track.children;
+  if ('IntersectionObserver' in window) {
+    const visibility = new IntersectionObserver(([entry]) => {
+      track.style.animationPlayState = entry.isIntersecting ? '' : 'paused';
+    });
+    visibility.observe(viewport);
+  }
   const observer = new ResizeObserver(() => {
     const groupWidth = original.getBoundingClientRect().width;
     if (!groupWidth) return;
@@ -196,7 +202,6 @@ if (location.hash === "#pakiety") location.replace("#oferta");
 
 /* ── NAVBAR ── */
 const nav = document.getElementById('navbar');
-const heroSection = document.querySelector('.hero');
 let scrollTicking = false;
 let lastScrolled = false;
 let lastScrollY = window.scrollY;
@@ -223,56 +228,75 @@ window.addEventListener('scroll', () => {
   });
 }, { passive: true });
 
-/* ── HERO SCROLL OUT ── */
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const compactBenefits = window.matchMedia('(max-width: 1100px), (prefers-reduced-motion: reduce)');
-const heroHideSteps = [
-  ['--hero-brand-hide', 0.08, 0.34],
-  ['--hero-bar-hide', 0.20, 0.48],
-];
-let heroScrollFrame = 0;
-let lastHeroProgress;
 
-function easeHeroOut(value) {
-  const t = Math.max(0, Math.min(1, value));
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
+// The dialog and the contact section share one form, including its validation and submission state.
+(() => {
+  const dialog = document.getElementById('talk-dialog');
+  if (!dialog?.showModal) return;
 
-function setHeroScrollOut() {
-  if (!heroSection) return;
-  if (reducedMotion.matches) {
-    if (lastHeroProgress === -1) return;
-    lastHeroProgress = -1;
-    heroHideSteps.forEach(([prop]) => heroSection.style.setProperty(prop, '0'));
-    return;
+  const launch = document.querySelector('.hero-talk');
+  const form = document.getElementById('contact-form');
+  const originalParent = form.parentElement;
+  const { topic, message } = form.elements;
+  const choices = dialog.querySelector('.talk-topics');
+  const fields = dialog.querySelector('.talk-fields');
+  const fallback = choices.querySelector('[value="nie-wiem"]');
+  const topicGroup = topic.closest('.form-topic');
+  const topicPosition = topicGroup.nextElementSibling;
+  let placeholder;
+  let defaultTopic;
+
+  function syncChoices() {
+    const choice = Array.from(choices.elements).find(input => input.value === topic.value);
+    // Keep the full topic selector for inquiries that need a more specific option.
+    choices.hidden = !choice;
+    if (choice) choice.checked = true;
   }
-  const viewport = window.innerHeight || document.documentElement.clientHeight || 1;
-  const rect = heroSection.getBoundingClientRect();
-  const scrollPastHeroContent = -rect.top - Math.max(0, rect.height - viewport);
-  const progress = Math.max(0, Math.min(1, scrollPastHeroContent / Math.max(1, viewport * 0.72)));
-  if (progress === lastHeroProgress) return;
-  lastHeroProgress = progress;
-  heroHideSteps.forEach(([prop, start, end]) => {
-    const local = (progress - start) / Math.max(0.01, end - start);
-    heroSection.style.setProperty(prop, easeHeroOut(local).toFixed(3));
+  choices.addEventListener('change', event => {
+    topic.value = event.target.value;
+    topic.dispatchEvent(new Event('change', { bubbles: true }));
   });
-}
-
-function queueHeroScrollOut() {
-  if (heroScrollFrame) return;
-  heroScrollFrame = requestAnimationFrame(() => {
-    setHeroScrollOut();
-    heroScrollFrame = 0;
+  topic.addEventListener('change', () => {
+    defaultTopic = false;
+    syncChoices();
   });
-}
-
-window.setTimeout(() => {
-  heroSection?.classList.add('hero-scroll-ready');
-  setHeroScrollOut();
-}, 2300);
-window.addEventListener('scroll', queueHeroScrollOut, { passive: true });
-window.addEventListener('resize', queueHeroScrollOut, { passive: true });
-reducedMotion.addEventListener('change', queueHeroScrollOut);
+  launch.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (dialog.open) return;
+    fields.append(form);
+    form.prepend(topicGroup);
+    defaultTopic = !topic.value;
+    if (defaultTopic) topic.value = fallback.value;
+    syncChoices();
+    placeholder = message.placeholder;
+    message.placeholder = document.documentElement.lang === 'en'
+      ? 'What would you like to discuss?' : 'O czym chcesz porozmawiać?';
+    dialog.showModal();
+    dialog.querySelector('.talk-layout').scrollTop = 0;
+  });
+  form.addEventListener('reset', () => {
+    if (!dialog.open) return;
+    defaultTopic = true;
+    choices.hidden = false;
+    fallback.checked = true;
+    queueMicrotask(() => { if (dialog.open) topic.value = fallback.value; });
+  });
+  dialog.querySelector('.talk-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    if (defaultTopic) topic.value = '';
+    form.insertBefore(topicGroup, topicPosition);
+    message.placeholder = placeholder;
+    originalParent.append(form);
+    launch.focus({ preventScroll: true });
+  });
+})();
 
 /* ── LANGUAGE SWITCH ── */
 const languageButtons = document.querySelectorAll('[data-lang-option]');
@@ -308,7 +332,17 @@ const pageMeta = {
 
 const translations = {
   ...handybizTranslations,
-  "Budujemy systemy i automatyzujemy pracę": "We build systems and automate workflows",
+  "Budujemy dedykowane systemy dla Ciebie i automatyzujemy pracę": "We build custom systems for you and automate your work",
+  "Polecają nas": "Recommended by",
+  "Przewiń w dół": "Scroll down",
+  "Porozmawiajmy o Twojej firmie": "Let’s talk about your business",
+  "Pierwsza rozmowa jest bezpłatna i do niczego Cię nie zobowiązuje.": "Your first consultation is free, with no obligation.",
+  "Opowiadasz, co chcesz usprawnić.": "Tell us what you’d like to improve.",
+  "Wspólnie wybieramy rozwiązanie.": "We’ll choose a solution together.",
+  "Przedstawiamy wycenę i plan działania.": "We’ll send you a quote and a plan.",
+  "W czym możemy pomóc?": "How can we help?",
+  "Wsparcie IT": "IT support",
+  "Jeszcze nie wiem": "Not sure yet",
   "Poznaj agentów": "Meet the agents",
   "Sklepy B2B z cenami dla kontrahentów, sklepy B2C z płatnościami i dostawą oraz strony firmowe z formularzem wyceny.": "B2B stores with customer-specific pricing, B2C stores with online payments and delivery, and business websites with quote request forms.",
   "Zyskujesz wsparcie IT bez dodatkowego etatu. Wybierasz stałą opiekę lub pomoc przy konkretnym zadaniu.": "Get IT support without hiring a full-time employee. Choose ongoing support or help with a specific task.",
@@ -381,9 +415,8 @@ const attributeTranslations = {
     'HANDYBIZ na Facebooku': 'HANDYBIZ on Facebook',
     'HANDYBIZ na Instagramie': 'HANDYBIZ on Instagram',
     'Wybierz język strony': 'Choose website language',
-    'Główne usługi': 'Core services',
+    'Zamknij formularz': 'Close form',
     'Nasi agenci AI': 'Our AI agents',
-    'Zaufali nam': 'Trusted by',
     'Wyzwania i odpowiedź HANDYBIZ': 'Challenges and the HANDYBIZ answer',
     'Korzyści usług HANDYBIZ': 'Benefits of HANDYBIZ services',
     'Wybierz obszar korzyści': 'Choose a benefits area',
@@ -496,7 +529,7 @@ if ('IntersectionObserver' in window) {
 }
 
 /* ── SMOOTH ANCHOR ── */
-document.querySelectorAll('a[href^="#"]').forEach(a => {
+document.querySelectorAll('a[href^="#"]:not(.hero-talk, .hero-scroll)').forEach(a => {
   a.addEventListener('click', e => {
     const href = a.getAttribute('href');
     if (!href || href === '#') return;

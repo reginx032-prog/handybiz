@@ -247,45 +247,49 @@
   <section class="hero">
     <canvas id="hero-shader-bg" aria-hidden="true"></canvas>
     <div class="hero-content">
-      <div class="hero-brand-stage">
-        <div class="hero-brand-group">
-          <div class="hero-welcome" aria-hidden="true">Witaj w</div>
-          <h1 class="hero-brand" aria-label="HANDYBIZ">
-            <span class="hb-handy">HANDY</span><span class="hb-biz">BIZ</span>
-          </h1>
-          <p class="hero-tagline">Budujemy systemy i automatyzujemy pracę</p>
-        </div>
-        <div class="hero-services" role="navigation" aria-label="Główne usługi">
-          <a class="hero-service" href="oferta-agenci-ai.html">Agenci AI</a>
-          <a class="hero-service" href="oferta-automatyzacja.html">Systemy ERP i CRM</a>
-          <a class="hero-service" href="oferta-strony-www.html">Strony i sklepy internetowe</a>
-        </div>
+      <div class="hero-brand-group">
+        <h1 class="hero-brand" aria-label="HANDYBIZ">
+          <span class="hb-handy">HANDY</span><span class="hb-biz">BIZ</span>
+        </h1>
+        <p class="hero-tagline">Budujemy dedykowane systemy dla Ciebie i automatyzujemy pracę</p>
+        <a class="hero-talk" href="#kontakt" aria-haspopup="dialog" aria-controls="talk-dialog">
+          Porozmawiajmy
+          <span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+        </a>
       </div>
-      <div class="hero-partners" aria-label="Zaufali nam">
-        <p class="hero-partners-label">Zaufali nam</p>
-        <div class="hero-partners-viewport">
-          <div class="hero-partners-track">
-            <ul class="hero-partners-list">
-              <li><a class="hero-partner hero-partner--light-logo hero-partner--kabi" href="https://kabichemie.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/responsive/kabi-light.webp" alt="KABI CHEMIE" width="456" height="90"></a></li>
-              <li><a class="hero-partner hero-partner--light-logo" href="https://www.weldcut.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/weldcut-white.svg" alt="Weldcut" width="1200" height="370"></a></li>
-              <li><a class="hero-partner" href="https://cabrionaslub.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/cabrio-na-slub.svg" alt="Cabrio na ślub" width="1200" height="344"></a></li>
-              <li><a class="hero-partner hero-partner--light-logo" href="https://ostreostrze.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/ostre-ostrze.svg" alt="Ostre Ostrze" width="320" height="254"></a></li>
-              <li><a class="hero-partner hero-partner--light-logo" href="https://ostrzeniezwolinscy.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/zwolinscy.svg" alt="Ostrzenie Zwolińscy" width="360" height="96"></a></li>
-              <li><a class="hero-partner" href="https://www.bajeczneurwisy.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/bajeczne-urwisy.png" alt="Bajeczne Urwisy" width="323" height="151"></a></li>
-            </ul>
-            <ul class="hero-partners-list" aria-hidden="true">
-              <li><a class="hero-partner hero-partner--light-logo hero-partner--kabi" href="https://kabichemie.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/responsive/kabi-light.webp" alt="" width="456" height="90"></a></li>
-              <li><a class="hero-partner hero-partner--light-logo" href="https://www.weldcut.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/weldcut-white.svg" alt="" width="1200" height="370"></a></li>
-              <li><a class="hero-partner" href="https://cabrionaslub.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/cabrio-na-slub.svg" alt="" width="1200" height="344"></a></li>
-              <li><a class="hero-partner hero-partner--light-logo" href="https://ostreostrze.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/ostre-ostrze.svg" alt="" width="320" height="254"></a></li>
-              <li><a class="hero-partner hero-partner--light-logo" href="https://ostrzeniezwolinscy.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/zwolinscy.svg" alt="" width="360" height="96"></a></li>
-              <li><a class="hero-partner" href="https://www.bajeczneurwisy.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/bajeczne-urwisy.png" alt="" width="323" height="151"></a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
+      <a class="hero-scroll" href="#polecaja-nas">
+        <strong id="recommendations-label">Polecają nas</strong>
+        <span>Przewiń w dół</span>
+        <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor">
+          <circle cx="22" cy="22" r="21.5" opacity=".35"/>
+          <path d="M22 13v18m-6-6 6 6 6-6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
     </div>
   </section>
+
+  <div class="hero-partners" id="polecaja-nas" role="region" aria-labelledby="recommendations-label">
+    <div class="hero-partners-viewport">
+      <div class="hero-partners-track">
+        <ul class="hero-partners-list">
+          <li><a class="hero-partner hero-partner--light-logo hero-partner--kabi" href="https://kabichemie.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/responsive/kabi-light.webp" alt="KABI CHEMIE" width="456" height="90"></a></li>
+          <li><a class="hero-partner hero-partner--light-logo" href="https://www.weldcut.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/weldcut-white.svg" alt="Weldcut" width="1200" height="370"></a></li>
+          <li><a class="hero-partner" href="https://cabrionaslub.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/cabrio-na-slub.svg" alt="Cabrio na ślub" width="1200" height="344"></a></li>
+          <li><a class="hero-partner hero-partner--light-logo" href="https://ostreostrze.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/ostre-ostrze.svg" alt="Ostre Ostrze" width="320" height="254"></a></li>
+          <li><a class="hero-partner hero-partner--light-logo" href="https://ostrzeniezwolinscy.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/zwolinscy.svg" alt="Ostrzenie Zwolińscy" width="360" height="96"></a></li>
+          <li><a class="hero-partner" href="https://www.bajeczneurwisy.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/bajeczne-urwisy.png" alt="Bajeczne Urwisy" width="323" height="151"></a></li>
+        </ul>
+        <ul class="hero-partners-list" aria-hidden="true">
+          <li><a class="hero-partner hero-partner--light-logo hero-partner--kabi" href="https://kabichemie.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/responsive/kabi-light.webp" alt="" width="456" height="90"></a></li>
+          <li><a class="hero-partner hero-partner--light-logo" href="https://www.weldcut.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/weldcut-white.svg" alt="" width="1200" height="370"></a></li>
+          <li><a class="hero-partner" href="https://cabrionaslub.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/cabrio-na-slub.svg" alt="" width="1200" height="344"></a></li>
+          <li><a class="hero-partner hero-partner--light-logo" href="https://ostreostrze.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/ostre-ostrze.svg" alt="" width="320" height="254"></a></li>
+          <li><a class="hero-partner hero-partner--light-logo" href="https://ostrzeniezwolinscy.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/zwolinscy.svg" alt="" width="360" height="96"></a></li>
+          <li><a class="hero-partner" href="https://www.bajeczneurwisy.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/bajeczne-urwisy.png" alt="" width="323" height="151"></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
 
   <!-- ══ PROBLEMS ══ -->
   <section class="problems" id="problemy">
@@ -812,11 +816,12 @@
               </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-group form-topic">
               <label class="form-label" for="topic">Temat zgłoszenia</label>
               <select id="topic" name="topic" class="form-ctrl" required>
                 <option value="" disabled selected>Wybierz temat</option>
                 <option value="agent-ai">Agent AI</option>
+                <option value="systemy">Systemy ERP i CRM</option>
                 <option value="automatyzacja">Automatyzacja i procesy</option>
                 <option value="strona-www">Strona internetowa</option>
                 <option value="sklep">Sklep internetowy</option>
@@ -826,6 +831,7 @@
                 <option value="sprzedaz">Doradztwo sprzedażowe</option>
                 <option value="diagnoza">Diagnoza biznesowa</option>
                 <option value="inne">Inne</option>
+                <option value="nie-wiem">Jeszcze nie wiem</option>
               </select>
             </div>
 
@@ -910,6 +916,44 @@
 </footer>
 
 </div><!-- /.wrapper -->
+
+<dialog class="talk-dialog" id="talk-dialog" aria-labelledby="talk-title">
+  <button type="button" class="talk-close" aria-label="Zamknij formularz" autofocus>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m4 4 10 10M14 4 4 14"/></svg>
+  </button>
+  <div class="talk-layout">
+    <div class="talk-intro">
+      <div class="nav-logo">
+        <span class="nav-logo-icon"><img class="nav-logo-mark" src="assets/responsive/mark-144.webp" alt="" width="39" height="39"></span>
+        <span class="nav-logo-text"><span class="logo-handy">HANDY</span><span class="logo-biz">BIZ</span></span>
+      </div>
+      <h2 id="talk-title">Porozmawiajmy o Twojej firmie</h2>
+      <p>Pierwsza rozmowa jest bezpłatna i do niczego Cię nie zobowiązuje.</p>
+      <ol>
+        <li>Opowiadasz, co chcesz usprawnić.</li>
+        <li>Wspólnie wybieramy rozwiązanie.</li>
+        <li>Przedstawiamy wycenę i plan działania.</li>
+      </ol>
+      <a href="mailto:hello@handybiz.pl">hello@handybiz.pl</a>
+    </div>
+    <div class="talk-fields">
+      <fieldset class="talk-topics">
+        <legend>W czym możemy pomóc?</legend>
+        <div>
+          <label><input type="radio" name="interest" value="agent-ai">Agenci AI</label>
+          <label><input type="radio" name="interest" value="systemy">Systemy ERP i CRM</label>
+          <label><input type="radio" name="interest" value="automatyzacja">Automatyzacja</label>
+          <label><input type="radio" name="interest" value="strona-www">Strony WWW</label>
+          <label><input type="radio" name="interest" value="sklep">Sklep internetowy</label>
+          <label><input type="radio" name="interest" value="aplikacje">Aplikacje</label>
+          <label><input type="radio" name="interest" value="marketing">Marketing</label>
+          <label><input type="radio" name="interest" value="partner">Wsparcie IT</label>
+          <label><input type="radio" name="interest" value="nie-wiem" checked>Jeszcze nie wiem</label>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+</dialog>
 
 <script defer src="site-offer-menu.js?v=cost-link"></script>
 <script defer src="inquiry-draft.js"></script>

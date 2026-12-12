@@ -186,6 +186,7 @@ function bindHero(canvas, gl, program, timeOffset) {
 function mountHero(canvas, script) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   if (!canvas || motion.matches) return;
+  const dialog = document.getElementById('talk-dialog');
   const mobile = matchMedia('(max-width: 540px)');
   const coarse = matchMedia('(pointer: coarse)');
   let visible = true;
@@ -202,7 +203,7 @@ function mountHero(canvas, script) {
       height: Math.max(1, Math.floor(rect.height * dpr)),
       mobile: mobile.matches,
       fps: coarse.matches ? 20 : 30,
-      active: visible && !document.hidden && !motion.matches
+      active: visible && !document.hidden && !motion.matches && !dialog?.open
     });
   }
 
@@ -237,6 +238,7 @@ function mountHero(canvas, script) {
   observe();
   if (!size) window.addEventListener('resize', sync);
   document.addEventListener('visibilitychange', sync);
+  dialog?.addEventListener('toggle', sync);
   for (const media of [motion, mobile, coarse]) media.addEventListener('change', sync);
   if (!canvas.transferControlToOffscreen || !window.Worker || location.protocol === 'file:') return fallback();
 

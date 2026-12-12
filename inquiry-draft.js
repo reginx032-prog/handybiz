@@ -4,6 +4,10 @@
       pl: 'chcielibyśmy zobaczyć, jak agent AI może pomóc w pracy naszego zespołu.',
       en: 'We would like to see how an AI agent could help our team.'
     },
+    systemy: {
+      pl: 'chcielibyśmy porozmawiać o systemie ERP lub CRM dopasowanym do naszej firmy.',
+      en: 'We would like to discuss a custom ERP or CRM for our business.'
+    },
     automatyzacja: {
       pl: 'chcielibyśmy dowiedzieć się, które zadania w naszej firmie można zautomatyzować.',
       en: 'We would like to find out which tasks we could automate.'
@@ -64,6 +68,7 @@
     let lastDraft = '';
 
     function updateDraft(event) {
+      if (form.closest('dialog') && !lastDraft) return;
       const lang = document.documentElement.lang === 'en' ? 'en' : 'pl';
       const en = lang === 'en';
       const agent = topic.value === 'agent-ai' ? selectedAgent : null;

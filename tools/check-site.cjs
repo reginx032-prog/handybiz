@@ -217,6 +217,16 @@ test('Polskie kwoty, granice zakresu i liczby całkowite', () => {
   for (const bad of ['-1', '1.2.3', '3e5', '5001', '', '1 2', '5,444']) assert.ok(Number.isNaN(parse(bad)));
 });
 
+test('Tematy szybkiego kontaktu odpowiadają opcjom formularza na stronie głównej', () => {
+  const html = read('index.html');
+  const dialog = html.match(/<dialog [^>]*id="talk-dialog"[^>]*>([^]*?)<\/dialog>/)[1];
+  const topics = html.match(/<select [^>]*id="topic"[^>]*>([^]*?)<\/select>/)[1];
+  const choices = [...dialog.matchAll(/<input type="radio" name="interest" value="([^"]+)"([^>]*)>/g)];
+  assert.equal(choices.filter(([, , attrs]) => attrs.includes('checked')).length, 1);
+  assert.equal(new Set(choices.map(([, value]) => value)).size, choices.length);
+  for (const [, value] of choices) assert.ok(topics.includes('value="' + value + '"'), value);
+});
+
 test('Trzy formularze kierują zgłoszenia prosto do tego samego odbiorcy Web3Forms', () => {
   const endpoint = 'https://api.web3forms.com/submit';
   const client = read('inquiry-submit.js');

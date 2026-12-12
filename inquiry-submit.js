@@ -100,13 +100,14 @@
       }
     }
 
-    function updateEmailLink() {
+    function updateStatusOnEdit() {
+      if (status.dataset.state === 'sent') showStatus('');
       const link = status.querySelector('a');
       if (link) link.href = emailDraft(form);
     }
 
-    form.addEventListener('input', updateEmailLink);
-    form.addEventListener('change', updateEmailLink);
+    form.addEventListener('input', updateStatusOnEdit);
+    form.addEventListener('change', updateStatusOnEdit);
     document.addEventListener('handybiz-language-change', () => {
       validateEmail();
       validatePhone();
