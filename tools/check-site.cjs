@@ -222,7 +222,10 @@ test('Tematy szybkiego kontaktu odpowiadają opcjom formularza na stronie głów
   const dialog = html.match(/<dialog [^>]*id="talk-dialog"[^>]*>([^]*?)<\/dialog>/)[1];
   const topics = html.match(/<select [^>]*id="topic"[^>]*>([^]*?)<\/select>/)[1];
   const choices = [...dialog.matchAll(/<input type="radio" name="interest" value="([^"]+)"([^>]*)>/g)];
-  assert.equal(choices.filter(([, , attrs]) => attrs.includes('checked')).length, 1);
+  assert.equal(choices.length, 8);
+  assert.ok(!choices.some(([, , attrs]) => attrs.includes('checked')));
+  assert.ok(choices.some(([, , attrs]) => attrs.includes('required')));
+  assert.ok(!topics.includes('value="nie-wiem"'));
   assert.equal(new Set(choices.map(([, value]) => value)).size, choices.length);
   for (const [, value] of choices) assert.ok(topics.includes('value="' + value + '"'), value);
 });

@@ -256,8 +256,13 @@ const compactBenefits = window.matchMedia('(max-width: 1100px), (prefers-reduced
   const launch = document.querySelector('.hero-talk');
   const video = dialog.querySelector('.talk-video');
   function syncTalkVideo() {
-    if (!dialog.open || document.hidden || reducedMotion.matches) {
+    if (!dialog.open || document.hidden) {
       video.pause();
+      return;
+    }
+    if (reducedMotion.matches) {
+      video.pause();
+      video.preload = 'metadata';
       return;
     }
     video.play().catch(() => {
@@ -272,25 +277,25 @@ const compactBenefits = window.matchMedia('(max-width: 1100px), (prefers-reduced
   const { topic, message } = form.elements;
   const choices = dialog.querySelector('.talk-topics');
   const fields = dialog.querySelector('.talk-fields');
-  const fallback = choices.querySelector('[value="nie-wiem"]');
   const topicGroup = topic.closest('.form-topic');
   const topicPosition = topicGroup.nextElementSibling;
   let placeholder;
-  let defaultTopic;
 
   function syncChoices() {
-    const choice = Array.from(choices.elements).find(input => input.value === topic.value);
+    for (const input of choices.elements) input.checked = input.value === topic.value;
     // Keep the full topic selector for inquiries that need a more specific option.
-    choices.hidden = !choice;
-    if (choice) choice.checked = true;
+    choices.hidden = !!topic.value && !choices.querySelector(':checked');
   }
   choices.addEventListener('change', event => {
     topic.value = event.target.value;
     topic.dispatchEvent(new Event('change', { bubbles: true }));
   });
-  topic.addEventListener('change', () => {
-    defaultTopic = false;
-    syncChoices();
+  topic.addEventListener('change', syncChoices);
+  topic.addEventListener('invalid', event => {
+    // Report the missing selection on the visible control in the desktop dialog.
+    if (!dialog.open || !choices.getClientRects().length) return;
+    event.preventDefault();
+    choices.querySelector('input[required]').reportValidity();
   });
   launch.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -299,8 +304,6 @@ const compactBenefits = window.matchMedia('(max-width: 1100px), (prefers-reduced
     form.dispatchEvent(new Event('handybiz-form-move'));
     fields.append(form);
     form.prepend(topicGroup);
-    defaultTopic = !topic.value;
-    if (defaultTopic) topic.value = fallback.value;
     syncChoices();
     placeholder = message.placeholder;
     message.placeholder = document.documentElement.lang === 'en'
@@ -310,11 +313,7 @@ const compactBenefits = window.matchMedia('(max-width: 1100px), (prefers-reduced
     dialog.querySelector('.talk-layout').scrollTop = 0;
   });
   form.addEventListener('reset', () => {
-    if (!dialog.open) return;
-    defaultTopic = true;
-    choices.hidden = false;
-    fallback.checked = true;
-    queueMicrotask(() => { if (dialog.open) topic.value = fallback.value; });
+    queueMicrotask(syncChoices);
   });
   dialog.querySelector('.talk-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {
@@ -323,7 +322,6 @@ const compactBenefits = window.matchMedia('(max-width: 1100px), (prefers-reduced
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     syncTalkVideo();
-    if (defaultTopic) topic.value = '';
     form.insertBefore(topicGroup, topicPosition);
     message.placeholder = placeholder;
     form.dispatchEvent(new Event('handybiz-form-move'));
@@ -376,7 +374,6 @@ const translations = {
   "Przedstawiamy wycenę i plan działania.": "We’ll send you a quote and a plan.",
   "W czym możemy pomóc?": "How can we help?",
   "Wsparcie IT": "IT support",
-  "Jeszcze nie wiem": "Not sure yet",
   "Poznaj agentów": "Meet the agents",
   "Sklepy B2B z cenami dla kontrahentów, sklepy B2C z płatnościami i dostawą oraz strony firmowe z formularzem wyceny.": "B2B stores with customer-specific pricing, B2C stores with online payments and delivery, and business websites with quote request forms.",
   "Zyskujesz wsparcie IT bez dodatkowego etatu. Wybierasz stałą opiekę lub pomoc przy konkretnym zadaniu.": "Get IT support without hiring a full-time employee. Choose ongoing support or help with a specific task.",
