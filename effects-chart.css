@@ -1,0 +1,332 @@
+/* Normal document flow, with the drawing delayed until the whole visual is
+   visible. Scrolling back reverses both the chart and the split heading. */
+.effects {
+  --effects-width: min(calc(100% - clamp(40px, 10vw, 192px)), 1640px);
+  position: relative;
+  padding: 0;
+  background: #0b0b0b;
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}
+
+.effects-stage {
+  position: relative;
+  padding: clamp(128px, 10vw, 180px) 0 clamp(100px, 9vw, 160px);
+  overflow: clip;
+  isolation: isolate;
+}
+
+.effects-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(200,169,110,.035), transparent 54%),
+    radial-gradient(ellipse at 79% 76%, rgba(200,169,110,.08), transparent 50%),
+    linear-gradient(#080808, transparent 20%, transparent 85%, #080808);
+  pointer-events: none;
+}
+
+.effects-container {
+  width: 100%;
+  margin-inline: auto;
+}
+
+.effects-heading {
+  width: min(90vw, 1500px);
+  margin: 0 auto clamp(120px, 11vw, 200px);
+  color: var(--text);
+  font-size: clamp(2.35rem, 3.5vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -.05em;
+}
+
+.effects-head {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 808px);
+  margin: 0 auto clamp(128px, 12vw, 220px);
+  padding-inline: 24px;
+  text-align: center;
+}
+
+.effects-head h2.title {
+  margin: 0;
+  font-size: clamp(3.25rem, 5vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+.effects-title-line { display: block; color: var(--text); }
+
+.effects-visual {
+  position: relative;
+  width: var(--effects-width);
+  margin-inline: auto;
+}
+.effects-graph {
+  height: clamp(390px, 53svh, 580px);
+  position: relative;
+  margin-inline: 20px;
+  overflow: visible;
+}
+.effects-graph::after {
+  content: "HANDYBIZ";
+  position: absolute;
+  inset: auto 0 -7%;
+  z-index: -1;
+  color: rgba(200,169,110,.025);
+  font-size: clamp(100px, 15vw, 210px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.065em;
+  text-align: center;
+  pointer-events: none;
+}
+.effects-graph svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.effects-gridlines { stroke: rgba(255,255,255,.04); stroke-width: 1; }
+.effects-gridlines .vertical { stroke-dasharray: 2 8; }
+.effects-reveal { position: absolute; inset: 0; overflow: hidden; }
+.effects-ink { width: 100%; height: 100%; }
+.effects-curve { fill: none; stroke: url(#effects-line-gold); stroke-width: 2.5; }
+.effects-curve { vector-effect: non-scaling-stroke; }
+.effects-line-halo { fill: none; stroke: #c8a96e; stroke-width: 12; opacity: .055; }
+.effects-markers { position: absolute; inset: 0; pointer-events: none; }
+.effects-node { position: absolute; left: var(--x); top: var(--y); }
+.effects-node::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1px solid rgba(200,169,110,.13);
+  border-radius: 50%;
+}
+.effects-node-light {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  left: -7px;
+  top: -7px;
+  border: 1px solid #c8a96e;
+  border-radius: 50%;
+  background: #0b0b0b;
+  box-shadow: 0 0 0 7px rgba(200,169,110,.055);
+}
+.effects-node-light::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: inherit;
+  background: #e8cc96;
+}
+.effects-cursor { display: none; }
+
+.effects-list {
+  position: absolute;
+  inset: 0 20px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.effects-milestone {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 0;
+  height: 0;
+}
+.effects-caption {
+  position: absolute;
+  bottom: 40px;
+  left: -68px;
+  width: 210px;
+}
+.effects-caption::after {
+  content: "";
+  position: absolute;
+  bottom: -28px;
+  left: 68px;
+  width: 1px;
+  height: 20px;
+  background: linear-gradient(transparent, rgba(200,169,110,.5));
+}
+.effects-milestone:first-child .effects-caption { left: clamp(-68px, calc(24px - 6vw), 0px); }
+.effects-milestone:first-child .effects-caption::after { left: clamp(0px, calc(6vw - 24px), 68px); }
+.effects-milestone:nth-child(even) .effects-caption { top: 40px; bottom: auto; }
+.effects-milestone:nth-child(even) .effects-caption::after {
+  top: -28px;
+  bottom: auto;
+  background: linear-gradient(rgba(200,169,110,.5), transparent);
+}
+.effects-milestone:last-child .effects-caption { left: -162px; top: 88px; }
+.effects-milestone:last-child .effects-caption::after { left: 162px; top: -76px; height: 68px; }
+.effects-caption h3 { font-size: clamp(.95rem, 1.3vw, 1.13rem); font-weight: 750; line-height: 1.3; letter-spacing: -.025em; }
+.effects-label-mobile { display: none; }
+.effects-caption p { margin-top: 7px; max-width: 190px; color: #91908a; font-size: .72rem; line-height: 1.5; }
+.effects-milestone:last-child h3 { color: #e8cc96; }
+
+.effects-progress { width: var(--effects-width); height: 1px; margin: 24px auto 0; background: rgba(255,255,255,.07); }
+.effects-progress span { display: block; height: 100%; background: linear-gradient(90deg, #7d6742, #e8cc96); transform-origin: left; }
+
+@keyframes effects-uncover { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes effects-countermove { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes effects-caption-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes effects-node-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes effects-progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes effects-heading-in {
+  from { opacity: 0; transform: translateX(-340px); filter: blur(7px); }
+  to { opacity: 1; transform: translateX(0); filter: blur(0); }
+}
+@keyframes effects-title-right {
+  from { opacity: 0; transform: translateX(min(56vw, 860px)); filter: blur(8px); }
+  to { opacity: 1; transform: translateX(0); filter: blur(0); }
+}
+@keyframes effects-title-left {
+  from { opacity: 0; transform: translateX(max(-56vw, -860px)); filter: blur(8px); }
+  to { opacity: 1; transform: translateX(0); filter: blur(0); }
+}
+/* Matching x-coordinates keep the cursor exactly on the exposed end of the
+   static path. Only transforms and opacity change while scrolling. */
+@keyframes effects-follow-curve {
+  0% { transform: translate(0px, 530px); }
+  6% { transform: translate(72px, 480px); }
+  12% { transform: translate(144px, 498px); }
+  19% { transform: translate(228px, 450px); }
+  24% { transform: translate(288px, 459px); }
+  32% { transform: translate(384px, 392px); }
+  37% { transform: translate(444px, 410px); }
+  44% { transform: translate(528px, 356px); }
+  49% { transform: translate(588px, 364px); }
+  56% { transform: translate(672px, 279px); }
+  61% { transform: translate(732px, 296px); }
+  68% { transform: translate(816px, 234px); }
+  73% { transform: translate(876px, 249px); }
+  81% { transform: translate(972px, 149px); }
+  85% { transform: translate(1020px, 165px); }
+  94% { transform: translate(1128px, 85px); }
+  100% { transform: translate(1200px, 38px); }
+}
+
+@media (max-width: 1000px) {
+  .effects-caption { width: 175px; left: -44px; }
+  .effects-caption::after { left: 44px; }
+  .effects-milestone:last-child .effects-caption { left: -135px; }
+  .effects-milestone:last-child .effects-caption::after { left: 135px; }
+  .effects-caption p { max-width: 150px; }
+}
+
+@media (max-width: 760px) {
+  .effects { --effects-width: calc(100% - 40px); }
+  .effects-stage { padding: 104px 0 88px; }
+  .effects-heading { margin-bottom: 112px; }
+  .effects-head { margin-bottom: 120px; }
+  .effects-head h2.title { font-size: clamp(2.5rem, 11vw, 3.25rem); }
+  .effects-graph { height: clamp(210px, 58vw, 300px); margin-inline: 8px; }
+  .effects-graph::after { font-size: 19vw; }
+  .effects-curve { stroke-width: 1.75; }
+  .effects-node::before { display: none; }
+  .effects-node-light { width: 12px; height: 12px; top: -6px; left: -6px; box-shadow: 0 0 0 4px rgba(200,169,110,.08); }
+  .effects-node-light::after { inset: 3px; }
+  .effects-node:nth-child(even) { display: none; }
+  .effects-list { position: absolute; inset: 0 8px; display: block; margin: 0; padding: 0; }
+  .effects-milestone { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
+  .effects-milestone:nth-child(even) { display: none; }
+  .effects-caption,
+  .effects-milestone:first-child .effects-caption,
+  .effects-milestone:nth-child(even) .effects-caption,
+  .effects-milestone:last-child .effects-caption {
+    position: absolute;
+    top: 14px;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    width: clamp(90px, 27vw, 118px);
+    padding: 0;
+  }
+  .effects-caption::after,
+  .effects-milestone:first-child .effects-caption::after,
+  .effects-milestone:nth-child(even) .effects-caption::after,
+  .effects-milestone:last-child .effects-caption::after {
+    top: -11px;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    width: 1px;
+    height: 8px;
+    border-radius: 0;
+    background: linear-gradient(rgba(200,169,110,.65), transparent);
+  }
+  .effects-milestone:nth-child(3) .effects-caption,
+  .effects-milestone:nth-child(7) .effects-caption { top: auto; right: -2px; bottom: 14px; left: auto; text-align: right; }
+  .effects-milestone:nth-child(3) .effects-caption::after,
+  .effects-milestone:nth-child(7) .effects-caption::after { top: auto; right: 2px; bottom: -11px; left: auto; background: linear-gradient(transparent, rgba(200,169,110,.65)); }
+  .effects-caption h3 { color: #f5f5f5; font-size: .8rem; line-height: 1.3; text-shadow: 0 2px 8px #080808; }
+  .effects-label-desktop { display: none; }
+  .effects-label-mobile { display: inline; }
+  .effects-caption p { display: none; }
+  .effects-progress { margin-top: 28px; }
+}
+
+/* Without scroll-timeline support, or with reduced motion, the complete
+   diagram remains readable in normal document flow. */
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 90%) and (timeline-scope: --effects-scroll) {
+  @media (prefers-reduced-motion: no-preference) {
+    .effects { timeline-scope: --effects-scroll; }
+    .effects-visual { view-timeline: --effects-scroll block; view-timeline-inset: 0; }
+    .effects-heading {
+      view-timeline: --effects-heading-scroll block;
+      view-timeline-inset: 0;
+      animation: effects-heading-in cubic-bezier(.215,.61,.355,1) both;
+      animation-timeline: --effects-heading-scroll;
+      animation-range: cover 4svh cover 52svh;
+    }
+    .effects-head { view-timeline: --effects-title-scroll block; view-timeline-inset: 0; }
+    .effects-title-line--right { animation: effects-title-right cubic-bezier(.65,0,.35,1) both; }
+    .effects-title-line--left { animation: effects-title-left cubic-bezier(.65,0,.35,1) both; }
+    .effects-title-line {
+      animation-timeline: --effects-title-scroll;
+      animation-range: cover 32svh cover 76svh;
+    }
+    .effects-reveal { animation: effects-uncover linear both; }
+    .effects-ink { animation: effects-countermove linear both; }
+    .effects-caption { animation: effects-caption-in linear both; }
+    .effects-node-light { animation: effects-node-in linear both; }
+    .effects-progress span { animation: effects-progress-fill linear both; }
+    .effects-cursor { display: block; animation: effects-follow-curve linear both; }
+    .effects-reveal,
+    .effects-ink,
+    .effects-caption,
+    .effects-node-light,
+    .effects-progress span,
+    .effects-cursor {
+      animation-timeline: --effects-scroll;
+      /* Start only once the complete visual fits inside the viewport. Finish
+         before its upper edge leaves, so the entire rise can be watched. */
+      animation-range: contain 0% contain 90%;
+    }
+    .effects-caption,
+    .effects-node-light { animation-range: contain calc(var(--from) * .9%) contain calc(var(--to) * .9%); }
+  }
+}
+
+@media (max-width: 760px) {
+  /* A point appears only after the drawing has reached its x-coordinate. */
+  .effects-reveal, .effects-ink, .effects-progress span { animation-range: contain 0% contain 90%; }
+  .effects-caption, .effects-node-light { animation-range: contain calc(var(--to) * .9%) contain calc(var(--to) * .9% + 3%); }
+  .effects-cursor { display: none; }
+}
+
+@media (max-width: 760px) and (max-height: 360px) {
+  .effects-reveal, .effects-ink, .effects-progress span { animation-range: cover 0% cover 85%; }
+  .effects-caption, .effects-node-light { animation-range: cover calc(var(--to) * .85%) cover calc(var(--to) * .85% + 3%); }
+}
+
+@media (max-width: 640px) {
+  .effects-heading { font-size: clamp(2.05rem, 12vw, 2.65rem); }
+}

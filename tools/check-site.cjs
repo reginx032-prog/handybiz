@@ -1,0 +1,311 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+const { randomUUID } = require('node:crypto');
+const { publicFiles, privateContent } = require('./build-site.cjs');
+const { companyProfiles, profileForStaff, processes, billPlan, scaleInvoice, compareAgent, estimateCost, readCostNumber } = require('../kalkulator.js');
+const { getFormId } = require('../api/form-config.js');
+
+const root = path.join(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const defaultValue = id => {
+  const match = read('kalkulator-kosztow.html').match(new RegExp('<input id="' + id + '"[^>]* value="([^"]+)"'));
+  return Number(match[1].replace(',', '.'));
+};
+
+function scenario(size = 'small') {
+  const tasks = [{ id: 'erp', people: companyProfiles[size].people, minutes: defaultValue('minutes') }];
+  const bills = Array.from(billPlan(tasks), ([id, bill]) => ({ id, amount: bill.amount, mode: 'keep' }));
+  return { tasks, bills, salary: defaultValue('salary'), days: defaultValue('days'), burden: defaultValue('burden') };
+}
+
+test('Progi liczby pracowników i przypisanie przykładów', () => {
+  for (const [count, size] of [[1, 'small'], [10, 'small'], [11, 'medium'], [80, 'medium'], [81, 'large'], [100, 'large']]) {
+    assert.equal(profileForStaff(count), size);
+  }
+  for (const [size, profile] of Object.entries(companyProfiles)) {
+    assert.equal(profileForStaff(profile.people), size);
+  }
+});
+
+test('Miesięczna i roczna wartość pracy są przed abonamentami', () => {
+  const html = read('kalkulator-kosztow.html');
+  const positions = ['labor-month', 'labor-year', 'reduction'].map(id => html.indexOf('id="' + id + '"'));
+  assert.ok(positions[0] > 0 && positions[0] < positions[1] && positions[1] < positions[2]);
+  const result = estimateCost(scenario('medium'));
+  assert.equal(Math.round(result.value * 100), 841885);
+  assert.equal(result.annualValue, 101026.17);
+  const large = estimateCost(scenario('large'));
+  assert.equal(large.value, 70157.06);
+  assert.equal(large.annualValue, 841884.75);
+});
+
+test('Zamówienia obejmują CRM i magazyn, bez automatycznej rezygnacji z programów', () => {
+  for (const [size, current, hours] of [
+    ['small', 1347, 30], ['medium', 3588, 120], ['large', 25500, 1000]
+  ]) {
+    const result = estimateCost(scenario(size));
+    assert.equal(result.before, current);
+    assert.equal(result.reduction, 0);
+    assert.equal(result.after, current);
+    assert.equal(result.hours, hours);
+    assert.equal(result.employer, 11225.13);
+  }
+  const amounts = people => Array.from(billPlan([{ id: 'erp', people }]).values(), entry => entry.amount);
+  assert.deepEqual(amounts(3), [507, 840, 0]);
+  assert.deepEqual(amounts(4), [676, 920, 0]);
+  assert.equal(scaleInvoice({ total: 300, units: 3 }, 5), 500);
+});
+
+test('Zadania agenta pomijają programy. Pozostałe zadania mają własne zestawy licencji', () => {
+  const ids = Object.values(processes).flat().map(([id]) => id);
+  assert.equal(new Set(ids).size, 18);
+  const matches = {
+    erp: ['crm', 'warehouse'], claims: ['helpdesk'], offers: ['crm'],
+    bills: ['documents', 'accounts'], flow: ['documents'], hr: ['hr'],
+    payments: ['accounts'], reports: ['projects'], planning: ['projects'],
+    stock: ['warehouse'], delivery: ['warehouse'], suppliers: ['warehouse']
+  };
+  const agents = ['ai', 'calls', 'leads', 'social', 'posts', 'email'];
+  for (const id of ids) {
+    const expected = agents.includes(id) ? [] : [...matches[id], 'other'];
+    assert.deepEqual([...billPlan([{ id, people: 4 }]).keys()], expected, id);
+  }
+});
+
+test('Kilka zadań agenta sumuje czas i liczy wdrożenie tylko raz', () => {
+  const tasks = [{ id: 'ai', people: 3, minutes: 30 }, { id: 'social', people: 2, minutes: 15 }];
+  const result = estimateCost({ ...scenario(), tasks });
+  assert.equal(result.hours, 40);
+  assert.equal(result.value, 2806.28);
+  assert.equal(result.annualValue, 33675.39);
+  assert.equal(result.before, 0);
+  assert.equal(result.after, 0);
+  assert.equal(result.reduction, 0);
+  assert.equal(compareAgent(result, 3000, 100).benefitAfterCost, 29475.39);
+  const two = estimateCost({ ...scenario(), tasks: [{ people: 1, minutes: 5 }, { people: 2, minutes: 5 }] });
+  assert.equal(two.value, 350.79);
+  assert.equal(two.annualValue, 4209.42);
+});
+
+test('Nawet jedno zadanie agenta wyłącza wcześniejsze opłaty, w dowolnej kolejności', () => {
+  const mixed = [{ id: 'erp', people: 1, minutes: 90 }, { id: 'social', people: 1, minutes: 5 }];
+  const bills = [{ id: 'crm', amount: 507, mode: 'cancel' }, { id: 'other', amount: 100, mode: 'keep' }];
+  for (const tasks of [mixed, [...mixed].reverse()]) {
+    assert.equal(billPlan(tasks).size, 0);
+    const result = estimateCost({ ...scenario(), tasks, bills });
+    assert.ok(result.agent);
+    assert.equal(result.largest, null);
+    assert.equal(result.before + result.after + result.reduction, 0);
+    assert.equal(compareAgent(result, 1200, 200).benefits, result.annualValue);
+  }
+  const restored = estimateCost({ ...scenario(), tasks: mixed.slice(0, 1), bills });
+  assert.equal(restored.reduction, 507);
+  assert.equal(restored.after, 100);
+});
+
+test('Koszt agenta z wdrożeniem względem etatu, osobno od wartości 30 godzin', () => {
+  const tasks = [{ id: 'social', people: 3, minutes: 30 }];
+  const result = estimateCost({ ...scenario(), tasks });
+  const quote = compareAgent(result, 3000, 1200);
+  assert.equal(quote.agentMonth, 1450);
+  assert.equal(quote.firstYear, 17400);
+  assert.equal(quote.jobYear, 134701.56);
+  assert.equal(quote.monthlyDifference, 9775.13);
+  assert.equal(quote.jobDifference, 117301.56);
+  assert.equal(quote.benefitAfterCost, 7856.54);
+  assert.equal(compareAgent(result, 3000, 10975.13).monthlyDifference, 0);
+  assert.equal(compareAgent(result, 3000, 11975.13).monthlyDifference, -1000);
+});
+
+test('Wspólne konta i opłaty stałe liczymy raz, dla użytkowników danego programu', () => {
+  const tasks = [
+    { id: 'offers', people: 7 }, { id: 'erp', people: 5 }, { id: 'stock', people: 3 },
+    { id: 'bills', people: 15 }, { id: 'payments', people: 4 }
+  ];
+  const plan = billPlan(tasks);
+  assert.equal(plan.size, 5);
+  assert.deepEqual(plan.get('crm'), { users: 7, amount: 1183, shared: true });
+  assert.deepEqual(plan.get('warehouse'), { users: 5, amount: 1000, shared: true });
+  assert.equal(plan.get('accounts').amount, 139);
+  assert.deepEqual(billPlan(tasks.filter(task => task.id !== 'erp')).get('warehouse'),
+    { users: 3, amount: 840, shared: false });
+});
+
+test('Największa pozostała opłata uwzględnia redukcje i pomija wycofane usługi', () => {
+  const example = scenario();
+  assert.equal(estimateCost(example).largest.id, 'warehouse');
+  const warehouse = example.bills.find(bill => bill.id === 'warehouse');
+  Object.assign(warehouse, { mode: 'reduce', newAmount: 150 });
+  assert.equal(estimateCost(example).largest.id, 'crm');
+  assert.equal(estimateCost({ ...example, bills: [] }).largest, null);
+});
+
+test('Częściowa obniżka, pominięty program, opłata pozostająca i wycofana', () => {
+  const result = estimateCost({
+    ...scenario(), tasks: [{ people: 3, minutes: 0 }], bills: [
+      { mode: 'unused', amount: 500 }, { mode: 'cancel', amount: 120.01 },
+      { mode: 'keep', amount: 70.12 }, { mode: 'reduce', amount: 99.99, newAmount: 80 }
+    ]
+  });
+  assert.equal(result.before, 290.12);
+  assert.equal(result.after, 150.12);
+  assert.equal(result.reduction, 140);
+  const quote = compareAgent(result, 1200, 40);
+  assert.equal(quote.benefitAfterCost, 0);
+  assert.equal(quote.payback, 12);
+});
+
+test('Wdrożenie 3000 zł i bez zmian na fakturach uwzględnia korzyść z pracy 40 osób', () => {
+  const result = estimateCost({ ...scenario(), tasks: [{ people: 40, minutes: 30 }], bills: [] });
+  const quote = compareAgent(result, 3000);
+  assert.equal(quote.benefits, 336753.90);
+  assert.equal(quote.firstYear, 3000);
+  assert.equal(quote.benefitAfterCost, 333753.90);
+  assert.equal(quote.jobLimit, 10975.13);
+  assert.equal(quote.jobDifference, 131701.56);
+  assert.equal(quote.payback, 1);
+});
+
+test('Porównanie z etatem jest oddzielone od opłat za programy i wartości czasu', () => {
+  const result = estimateCost(scenario());
+  const quote = compareAgent(result, 3000, 10975.13);
+  assert.equal(quote.jobDifference, 0);
+  assert.equal(quote.workLimit, 1854.72);
+  assert.equal(quote.benefits, 25256.54);
+  assert.equal(quote.benefitAfterCost, -109445.02);
+  assert.equal(quote.payback, null);
+  assert.equal(compareAgent(result, 3000, 10975.12).jobDifference, 0.12);
+  assert.equal(compareAgent(result, 3000, 10975.14).jobDifference, -0.12);
+  assert.equal(compareAgent(result, 200000).jobLimit, 0);
+  assert.equal(compareAgent(result, 0).payback, 0);
+});
+
+test('Brak odzyskanego czasu i brak obniżki abonamentów', () => {
+  const none = compareAgent(estimateCost({ ...scenario(), tasks: [{ people: 3, minutes: 0 }], bills: [] }), 600, 100);
+  assert.equal(none.benefitAfterCost, -1800);
+  assert.equal(none.workLimit, 0);
+  assert.equal(none.payback, null);
+});
+
+test('Polskie kwoty, granice zakresu i liczby całkowite', () => {
+  const parse = (value, whole = false) => readCostNumber({ value, dataset: { min: whole ? '1' : '0', max: '5000' }, hasAttribute: () => whole });
+  assert.equal(parse('1 234,56'), 1234.56);
+  assert.equal(parse('0.5'), 0.5);
+  assert.equal(parse('0'), 0);
+  assert.ok(Number.isNaN(parse('3,5', true)));
+  assert.ok(Number.isNaN(parse('0', true)));
+  for (const bad of ['-1', '1.2.3', '3e5', '5001', '', '1 2', '5,444']) assert.ok(Number.isNaN(parse(bad)));
+});
+
+test('Konfiguracja Web3Forms udostępnia wyłącznie identyfikator formularza', () => {
+  const original = process.env.WEB3FORMS_ACCESS_KEY;
+  try {
+    delete process.env.WEB3FORMS_ACCESS_KEY;
+    assert.equal(getFormId(), null);
+    process.env.WEB3FORMS_ACCESS_KEY = 'invalid';
+    assert.equal(getFormId(), null);
+    process.env.WEB3FORMS_ACCESS_KEY = randomUUID();
+    assert.ok(getFormId());
+  } finally {
+    if (original === undefined) delete process.env.WEB3FORMS_ACCESS_KEY;
+    else process.env.WEB3FORMS_ACCESS_KEY = original;
+  }
+});
+
+test('Menu, kotwice, formularze i pliki publiczne', () => {
+  const files = publicFiles();
+  const menu = read('partials/offer-menu.html').trim().replace(/\s+/g, ' ');
+  const footer = read('partials/footer.html').trim();
+  let forms = 0;
+  for (const file of files) {
+    assert.doesNotMatch(file, /^(?:output|tools|api|\.)|\.env|\.(?:key|pem|pfx)$/i);
+    if (!file.endsWith('.html')) continue;
+    const html = read(file);
+    assert.ok(html.replace(/\s+/g, ' ').includes(menu), 'Synchronizacja menu w ' + file);
+    assert.ok(html.replace('href="blog.html" aria-current="page"', 'href="blog.html"').includes(footer), 'Stopka w ' + file);
+    const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), match => match[1]);
+    assert.equal(ids.length, new Set(ids).size, file);
+    for (const [, page, id] of html.matchAll(/href="([\w-]+\.html)?#([\w-]+)"/g)) {
+      assert.ok((page ? read(page) : html).includes('id="' + id + '"'), file + ' #' + id);
+    }
+    if (html.includes('data-inquiry-form')) {
+      assert.ok(html.includes('action="/api/form-config"') && html.includes('inquiry-submit.js'));
+      forms++;
+    }
+  }
+  assert.equal(forms, 3);
+});
+
+test('Adresy w mapie witryny, danych strukturalnych i indeksie tekstowym są spójne', () => {
+  const index = read('llms.txt');
+  const pages = Array.from(read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]);
+  assert.ok(read('robots.txt').includes('Sitemap: https://www.handybiz.pl/sitemap.xml'));
+  for (const url of pages) {
+    const file = new URL(url).pathname.slice(1) || 'index.html';
+    const html = read(file);
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1])['@graph'];
+    assert.ok(index.includes('](' + url + ')'), file);
+    const page = graph.find(node => node['@id'] === url + '#webpage');
+    assert.ok(html.includes('property="og:image" content="' + page.image + '"'));
+    assert.ok(html.includes('name="twitter:image" content="' + page.image + '"'));
+    if (file !== 'index.html') {
+      const trail = graph.find(node => node['@id'] === page.breadcrumb['@id']);
+      assert.deepEqual(trail.itemListElement.map(item => item.item), ['https://www.handybiz.pl/', url]);
+    }
+    const blog = graph.find(node => node['@type'] === 'Blog');
+    for (const post of blog?.blogPost || []) {
+      assert.ok(html.includes('id="' + new URL(post.url).hash.slice(1) + '"'), post.url);
+      assert.ok(post.description && html.includes('class="post-excerpt">' + post.description + '</p>'));
+      const card = '<a class="journal-story" href="' + new URL(post.url).hash + '">';
+      if (html.includes(card)) {
+        const imagePath = new URL(post.image).pathname.slice(1);
+        assert.ok(html.split(card)[1].split('</a>')[0].includes('src="' + imagePath + '"'));
+        assert.ok(fs.existsSync(path.join(root, imagePath)));
+      }
+    }
+  }
+});
+
+test('Pliki pomocnicze i konfiguracja nie zawierają prywatnych danych', () => {
+  const files = ['api/form-config.js', 'vercel.json', 'README.md', 'partials/offer-menu.html', 'partials/footer.html',
+    'tools/preview.cjs', 'tools/sync-footer.cjs', 'tools/sync-offer-menu.cjs', 'tools/check-site.cjs'];
+  for (const file of files) {
+    const source = read(file);
+    assert.ok(!privateContent.some(pattern => pattern.test(source)), file);
+  }
+  assert.ok(privateContent.some(pattern => pattern.test(randomUUID())));
+});
+
+test('Identyfikator formularza nie trafia do pamięci podręcznej ani do odpowiedzi dla innej witryny', () => {
+  const handler = require('../api/form-config.js');
+  const request = (method, site) => {
+    const res = {
+      headers: {}, status: 200,
+      setHeader(key, value) { this.headers[key] = value; },
+      writeHead(status) { this.status = status; return this; },
+      end(body) { this.body = JSON.parse(body); }
+    };
+    handler({ method, headers: { 'sec-fetch-site': site } }, res);
+    return res;
+  };
+  const original = process.env.WEB3FORMS_ACCESS_KEY;
+  try {
+    delete process.env.WEB3FORMS_ACCESS_KEY;
+    assert.equal(request('GET', 'same-origin').status, 503);
+    process.env.WEB3FORMS_ACCESS_KEY = randomUUID();
+    assert.equal(request('POST', 'same-origin').status, 405);
+    const blocked = request('GET', 'cross-site');
+    assert.equal(blocked.status, 403);
+    assert.deepEqual(blocked.body, {});
+    const response = request('GET', 'same-origin');
+    assert.equal(response.status, 200);
+    assert.match(response.headers['Cache-Control'], /no-store/);
+    assert.deepEqual(Object.keys(response.body), ['formId']);
+    assert.ok(response.body.formId === process.env.WEB3FORMS_ACCESS_KEY);
+  } finally {
+    if (original === undefined) delete process.env.WEB3FORMS_ACCESS_KEY;
+    else process.env.WEB3FORMS_ACCESS_KEY = original;
+  }
+});

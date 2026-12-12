@@ -1,0 +1,13 @@
+[data-inquiry-form] :is([data-email-error], [data-phone-error]) {
+  margin: 4px 0 0;
+  color: #ffb4b4;
+  font-size: .85rem;
+  line-height: 1.45;
+}
+[data-inquiry-form] input[aria-invalid="true"] { border-color: #ef9090; }
+[data-inquiry-form] [data-inquiry-status][data-state]:not([hidden]) { display: block; }
+[data-inquiry-form] [data-inquiry-status][data-state="sent"] { color: #a7f3bd; }
+[data-inquiry-form] [data-inquiry-status][data-state="failed"] { color: #ffb4b4; }
+[data-inquiry-form] [data-inquiry-status] a { color: inherit; text-decoration: underline; }
+[data-inquiry-form] :is([data-email-error], [data-phone-error])[hidden],
+[data-inquiry-form] [data-inquiry-status][hidden] { display: none; }

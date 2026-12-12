@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="96" viewBox="0 0 360 96" fill="none">
+  <title>Zwolińscy Ostrzenie</title>
+  <g stroke="#fff" stroke-linejoin="round">
+    <path d="M50 3 98 48 50 93 2 48Z" stroke-width="1.6"/>
+    <path d="M50 11 89.5 48 50 85 10.5 48Z" stroke-width="1.2"/>
+    <g transform="translate(12.5 16) scale(.75)">
+    <path d="M35 24C28 30 26 40 26 47H35V24Z" fill="#fff" stroke="none"/>
+    <path d="M29.5 50H35V65.5A2.75 2.75 0 0 1 29.5 65.5Z" fill="#fff" stroke="none"/>
+    <path d="M45 23C46.5 33 51 40 56.5 45L61 41Z M71 23C68.5 33 64.5 40 60 45L56 41Z" fill="#fff" stroke="none"/>
+    <path d="m57 43 8 12M61 43l-9 12" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="50.5" cy="60" rx="5.2" ry="6.4" transform="rotate(23 50.5 60)" stroke-width="2.3"/>
+    <ellipse cx="66.5" cy="60" rx="5.2" ry="6.4" transform="rotate(-23 66.5 60)" stroke-width="2.3"/>
+    <circle cx="58.5" cy="42" r="1.6" fill="#101112" stroke="none"/>
+    </g>
+  </g>
+  <text x="114" y="44" fill="#fff" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" letter-spacing=".8">ZWOLIŃSCY</text>
+  <path d="M116 55H353" stroke="#fff" stroke-width="1" opacity=".7"/>
+  <text x="117" y="78" fill="#fff" font-family="Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="5.1">OSTRZENIE</text>
+</svg>

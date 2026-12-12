@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://handybiz.pl/sitemap.xml
+Sitemap: https://www.handybiz.pl/sitemap.xml

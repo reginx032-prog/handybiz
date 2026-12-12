@@ -1,0 +1,8 @@
+.apps-offer .automation-hero__media::before {
+  background-image: url('assets/videos/applications-poster.jpg');
+}
+
+.apps-offer .automation-cta h2 {
+  max-width: 22ch;
+  text-wrap: balance;
+}

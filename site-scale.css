@@ -1,0 +1,48 @@
+/* The homepage uses a 90% desktop scale and subpages use 80%.
+   Small screens keep their dedicated responsive layouts and readable controls. */
+:root { --site-ui-scale: 1; }
+
+@supports (zoom: .8) {
+  @media screen and (min-width: 1101px) {
+    :root { --site-ui-scale: .8; zoom: .8; }
+    :root.home-page { --site-ui-scale: .9; zoom: .9; }
+
+    /* Match the homepage header while preserving the subpage content scale. */
+    html:not(.home-page) .page > nav,
+    html:not(.home-page) body > nav { zoom: 1.125; }
+
+    /* Keep full-screen backgrounds and the dropdown at viewport size. */
+    html .offer-dropdown { width: calc(100vw / var(--site-ui-scale)); }
+    html:not(.home-page) .offer-dropdown { top: 83.25px; }
+    html.home-page .hero { min-height: calc(100vh / var(--site-ui-scale)); }
+    html.home-page .service-hero-flow-bg {
+      width: calc(100vw / var(--site-ui-scale));
+      height: calc(100vh / var(--site-ui-scale));
+      margin-left: calc(50% - 50vw / var(--site-ui-scale));
+      margin-bottom: calc(-100vh / var(--site-ui-scale));
+    }
+    html.home-page .service-intro-mesh { width: calc(100vw / var(--site-ui-scale)); }
+    @media (min-height: 761px) and (prefers-reduced-motion: no-preference) {
+      html.home-page .service-slider,
+      html.home-page .service-route-bg {
+        width: calc(100vw / var(--site-ui-scale));
+        margin-left: calc(50% - 50vw / var(--site-ui-scale));
+      }
+    }
+    html:not(.home-page) .ai-scroll-line:not(.consultation-scroll-line) {
+      width: calc(100vw / var(--site-ui-scale));
+      top: calc(-100svh / var(--site-ui-scale) + 70px);
+    }
+    html .agents-hero,
+    html .apps-hero,
+    html .marketing-hero,
+    html .partner-hero,
+    html .automation-hero,
+    html .web-hero,
+    html .consultation-hero,
+    html .service-bg-page .service-hero,
+    html .ai-service-page .service-hero {
+      min-height: calc(100svh / var(--site-ui-scale));
+    }
+  }
+}

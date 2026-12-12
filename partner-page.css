@@ -1,0 +1,8 @@
+.partner-offer .automation-hero__media::before {
+  background-image: url('assets/videos/partner-poster.jpg');
+}
+
+.partner-offer .automation-cta h2 {
+  max-width: 22ch;
+  text-wrap: balance;
+}

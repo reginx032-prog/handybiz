@@ -1,0 +1,143 @@
+.web-offer__group {
+  display: grid;
+  grid-template-columns: minmax(0,.75fr) minmax(0,1.25fr);
+  align-items: start;
+  gap: clamp(34px,7vw,110px);
+  margin-top: clamp(40px,5vw,76px);
+  scroll-margin-top: 100px;
+}
+.web-offer h2 + .web-offer__group { margin-top: clamp(52px,6.5vw,100px); }
+.web-offer__group h3 { font-size: clamp(1.35rem,1.8vw,1.8rem); letter-spacing: -.035em; line-height: 1.2; }
+.web-offer__group header p { max-width: 34ch; margin-top: 12px; color: #c9c9c9; font-size: 1rem; line-height: 1.6; }
+.web-offer {
+  --offer-card-min-height: calc(6.4rem + 30px);
+  --offer-card-height: var(--offer-card-min-height);
+}
+.web-offer__stack { position: relative; display: flex; flex-direction: column; gap: 14px; isolation: isolate; }
+.web-offer__stack details {
+  position: relative;
+  align-content: center;
+  min-height: var(--offer-card-height);
+  border: 1px solid #fff;
+  border-radius: 8px;
+  background: #000;
+  color: #fff;
+}
+.web-offer__stack details[open] { background: #fafafa; color: #111; }
+.web-offer__stack summary {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px clamp(15px,2vw,25px);
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+.web-offer__stack summary::-webkit-details-marker { display: none; }
+.web-offer__stack summary::after { content: ''; flex: 0 0 1.5rem; height: 1.325rem; background: url('handybiz-hand-white.png') center / contain no-repeat; }
+.web-offer__stack details[open] > summary { color: transparent; }
+.web-offer__stack details[open] > summary::after { opacity: 0; }
+.web-offer__stack details[data-hover-preview] > summary { pointer-events: none; }
+.web-offer__stack summary:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
+.web-offer__stack details[open] > summary:focus-visible { outline-color: #111; }
+.web-offer__stack p { max-width: 66ch; padding: 14px clamp(15px,2vw,25px); font-size: 1rem; line-height: 1.6; }
+/* All descriptions share one grid cell so its natural height fits the longest copy at this width. */
+.web-offer__measure {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  min-height: var(--offer-card-min-height);
+  padding: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+.web-offer__measure > p { grid-area: 1 / 1; }
+@supports (overflow: clip) {
+  @media (prefers-reduced-motion: no-preference) {
+    body.web-store-page, body.automation-page { overflow-x: clip; }
+    .web-store-page.line-service-page main, body.automation-page main { overflow: clip; }
+    .web-offer__stack > .web-offer__layer {
+      position: sticky;
+      top: min(clamp(88px, 20svh, 190px), calc(100svh / var(--site-ui-scale, 1) - var(--offer-card-height) - 16px));
+      background: #000;
+    }
+    .web-offer__stack:has(summary:focus-visible) > .web-offer__layer {
+      position: relative;
+      top: auto;
+    }
+  }
+}
+@media (max-width: 800px) {
+  .web-offer__group { grid-template-columns: 1fr; gap: 20px; }
+}
+
+/* Each card sticks inside its own track, ending one rim above the next card. */
+.web-offer__stack--layered > .web-offer__layer {
+  position: relative;
+  top: auto;
+  background: transparent;
+}
+
+@supports (overflow: clip) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 420px) {
+    .web-offer__stack--layered:not(:has(:focus-visible)) {
+      --rim: clamp(10px, 1.15vw, 21px);
+      --stack-rise: calc((var(--card-count) - 1) * var(--rim));
+      --pin-start: min(clamp(80px, 16svh, 150px), calc(100svh / var(--site-ui-scale, 1) - var(--offer-card-height) - var(--stack-rise) - 12px));
+      display: grid;
+      grid-template-rows: repeat(var(--card-count), var(--offer-card-height)) clamp(44px, 10svh, 96px);
+    }
+
+    .web-offer__stack--layered > .web-offer__layer:nth-child(1) { --row: 1; }
+    .web-offer__stack--layered > .web-offer__layer:nth-child(2) { --row: 2; }
+    .web-offer__stack--layered > .web-offer__layer:nth-child(3) { --row: 3; }
+    .web-offer__stack--layered > .web-offer__layer:nth-child(4) { --row: 4; }
+    .web-offer__stack--layered > .web-offer__layer:nth-child(5) { --row: 5; }
+    .web-offer__stack--layered > .web-offer__layer:nth-child(6) { --row: 6; }
+    .web-offer__stack--layered > .web-offer__layer:nth-child(7) { --row: 7; }
+    .web-offer__stack--layered > .web-offer__layer:nth-child(8) { --row: 8; }
+    .web-offer__stack--layered > .web-offer__layer:nth-child(9) { --row: 9; }
+
+    .web-offer__stack--layered:not(:has(:focus-visible)) > .web-offer__layer {
+      --depth: calc(var(--card-count) - var(--row));
+      --pin: calc(var(--pin-start) + (var(--row) - 1) * var(--rim));
+      --stack-scale: calc(1 - var(--depth) * .043);
+      grid-column: 1;
+      grid-row: var(--row) / -1;
+      z-index: var(--row);
+      padding-bottom: calc(var(--depth) * var(--rim));
+      pointer-events: none;
+      view-timeline: --card-track block;
+      view-timeline-inset: var(--pin) 0px;
+    }
+
+    .web-offer__stack--layered:not(:has(:focus-visible)) .web-offer__layer > details {
+      position: sticky;
+      top: var(--pin);
+      transform: scale(var(--stack-scale));
+      transform-origin: top center;
+      pointer-events: auto;
+    }
+
+    @supports (animation-range: exit-crossing 0px exit-crossing 100px) and (animation-timeline: view()) {
+      .web-offer__stack--layered:not(:has(:focus-visible)) .web-offer__layer > details {
+        animation: offer-stack-recede linear both;
+        animation-timeline: --card-track;
+        animation-range: exit-crossing 0px exit-crossing var(--offer-card-height);
+      }
+    }
+  }
+}
+
+@keyframes offer-stack-recede {
+  from { transform: scale(1); }
+  to { transform: scale(var(--stack-scale)); }
+}

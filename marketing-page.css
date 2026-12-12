@@ -1,0 +1,95 @@
+.marketing-offer .automation-hero__media::before {
+  background-image: url('assets/videos/marketing-poster.jpg');
+}
+
+.marketing-agents-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 2fr);
+  gap: clamp(36px, 5vw, 80px);
+  align-items: start;
+}
+
+.marketing-agents {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 2.4vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marketing-agents a {
+  display: block;
+  container-type: inline-size;
+  background: var(--bg);
+  color: inherit;
+  text-decoration: none;
+}
+
+.marketing-agent-portrait {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.4;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 30%, #524e46, #292825);
+}
+
+.marketing-agent-portrait img {
+  position: absolute;
+  top: 4%;
+  left: -13%;
+  width: 133%;
+  max-width: none;
+  height: auto;
+}
+
+.marketing-agent-portrait--magda img {
+  left: -46%;
+}
+
+.marketing-agent-name {
+  display: block;
+  margin-top: 16px;
+  color: #d7bc83;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.marketing-agents h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 0;
+  font-size: clamp(1.1rem, 7.7cqi, 2.1rem);
+  white-space: nowrap;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.marketing-agents h3 span {
+  color: #d7bc83;
+  font-size: 1.15rem;
+}
+
+.marketing-agents p {
+  margin: 8px 0 0;
+  color: #c9c9c9;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.marketing-agents a:is(:hover, :focus-visible) h3 {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+@media (max-width: 1000px) {
+  .marketing-agents-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .marketing-agents { grid-template-columns: 1fr; gap: 32px; }
+}
