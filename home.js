@@ -543,18 +543,6 @@ if ('IntersectionObserver' in window) {
   revealEls.forEach(el => el.classList.add('in'));
 }
 
-/* ── SMOOTH ANCHOR ── */
-document.querySelectorAll('a[href^="#"]:not(.hero-talk, .hero-scroll)').forEach(a => {
-  a.addEventListener('click', e => {
-    const href = a.getAttribute('href');
-    if (!href || href === '#') return;
-    const t = document.querySelector(href);
-    if (!t) return;
-    e.preventDefault();
-    window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' });
-  });
-});
-
 /* ── SERVICE SLIDER ── */
 const serviceTrack = document.getElementById('service-track');
 const serviceStage = document.getElementById('service-scroll-stage');
