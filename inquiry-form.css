@@ -11,3 +11,50 @@
 [data-inquiry-form] [data-inquiry-status] a { color: inherit; text-decoration: underline; }
 [data-inquiry-form] :is([data-email-error], [data-phone-error])[hidden],
 [data-inquiry-form] [data-inquiry-status][hidden] { display: none; }
+
+.inquiry-captcha {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  min-height: 78px;
+  min-width: 0;
+  scroll-margin-block: 100px;
+}
+.inquiry-captcha[data-size="compact"] { min-height: 144px; }
+.inquiry-captcha iframe { display: block; }
+@media (scripting: none) {
+  .inquiry-captcha { display: none; }
+}
+[data-inquiry-form] [data-inquiry-status]:empty { display: none; }
+.inquiry-captcha:empty::before {
+  content: "Ładowanie weryfikacji…";
+  color: #bcbcbc;
+  font-size: .88rem;
+}
+:lang(en).inquiry-captcha:empty::before { content: "Loading verification…"; }
+.inquiry-captcha[data-error] { display: none; }
+[data-inquiry-form] [data-state^="captcha"] { color: #ffb4b4; }
+[data-inquiry-form] .captcha-retry {
+  display: block;
+  margin: 4px auto;
+  padding: 8px;
+  font: inherit;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* The native dialog makes verification frames outside it inert. */
+.inquiry-challenge:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #000b;
+}
+.inquiry-challenge iframe { flex: none; margin: auto; }

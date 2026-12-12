@@ -186,8 +186,10 @@
             </select>
           </div>
           <div class="contact-page__field"><label for="contact-message">Twoja wiadomość</label><textarea id="contact-message" name="message" rows="6" placeholder="Wybierz temat, a przygotujemy treść wiadomości. Możesz też napisać własną." required maxlength="5000"></textarea></div>
+          <div class="inquiry-captcha" data-sitekey="50b2fe65-b00b-4b9e-ad62-3ba471098be2"></div>
+          <noscript>Włącz JavaScript, aby potwierdzić zgłoszenie, lub napisz na <a href="mailto:hello@handybiz.pl">hello@handybiz.pl</a>.</noscript>
           <div class="contact-page__status" id="contact-status" data-inquiry-status role="status" aria-live="polite" hidden></div>
-          <button class="contact-page__submit" type="submit" id="contact-submit">Wyślij wiadomość <span aria-hidden="true">↗</span></button>
+          <button class="contact-page__submit" type="submit" id="contact-submit" disabled>Wyślij wiadomość <span aria-hidden="true">↗</span></button>
           <p class="contact-page__privacy">Wysyłając zgłoszenie, akceptujesz <a href="polityka-prywatnosci.html"><strong>Politykę prywatności HANDYBIZ</strong></a>.</p>
         </form>
       </div>
@@ -255,7 +257,7 @@
 <script defer src="site-offer-menu.js?v=cost-link"></script>
 <script defer src="inquiry-draft.js"></script>
 <script defer src="inquiry-email-domains.js"></script>
-<script defer src="inquiry-submit.js?v=direct"></script>
+<script defer src="inquiry-submit.js"></script>
 <script defer src="site-video.js"></script>
 <script defer src="oferta-menu.js?v=20261126-menu"></script>
 <script defer src="site-translations.js"></script>

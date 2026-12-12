@@ -13,7 +13,9 @@ Statyczne strony HTML, CSS i JavaScript. Podgląd i testy korzystają z Node.js 
 
 - Formularze na stronie głównej, w kontakcie i na stronie konsultacji wysyłają dane z przeglądarki bezpośrednio do Web3Forms. Publikacja nie wymaga funkcji serwerowej ani zmiennych środowiskowych.
 - Pole `access_key` to [publiczny identyfikator odbiorcy Web3Forms](https://docs.web3forms.com/getting-started/troubleshooting). Nigdy nie umieszczaj w nim hasła ani prywatnego tokenu. Przy zmianie odbiorcy zaktualizuj pole we wszystkich trzech formularzach i skrót SHA-256 identyfikatora w `recipientHash` w pliku `tools/build-site.cjs`. Budowanie sprawdza poprawność odbiorcy i adresu wysyłki.
-- Filtry poczty tymczasowej, telefonu i ukryte pole chronią formularz w przeglądarce. Za filtrowanie zgłoszeń kierowanych wprost do Web3Forms odpowiada dostawca. Test dostarczenia poczty wymaga sprawdzenia skrzynki po wdrożeniu.
+- [Darmowa integracja hCaptcha w Web3Forms](https://docs.web3forms.com/getting-started/customizations/spam-protection/hcaptcha) korzysta z publicznego `data-sitekey`. Nie dodawaj tajnego klucza. Przy zmianie identyfikatora widżetu uaktualnij też `captchaAttribute` w skrypcie budującym.
+- Po publikacji w panelu Web3Forms wybierz formularz tego odbiorcy i ustaw **Block Spam → hCaptcha**. To ustawienie wymusza sprawdzenie tokenu także dla zgłoszeń spoza przeglądarki. Powtórz je po zmianie odbiorcy.
+- Weryfikacja ładuje się przy formularzu lub po otwarciu okna „Porozmawiajmy”. Sprawdź ponowne otwarcie okna, blokadę wysyłki bez zaznaczenia pola i odbiór wiadomości po przejściu weryfikacji.
 
 ## Utrzymanie
 

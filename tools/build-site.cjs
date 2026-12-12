@@ -8,7 +8,8 @@ const publicDocs = ['robots.txt', 'sitemap.xml', 'llms.txt', 'og-image.png', 'ha
 const media = /\.(?:png|jpe?g|webp|svg|mp4|woff2?)$/i;
 const inquiryPages = ['index.html', 'kontakt.html', 'bezplatna-konsultacja.html'];
 const submissionUrl = 'https://api.web3forms.com/submit';
-// Pin the public Web3Forms recipient. All other identifiers still go through the private content scan.
+// Public widget identifier published by Web3Forms for its free hCaptcha integration.
+const captchaAttribute = 'data-sitekey="50b2fe65-b00b-4b9e-ad62-3ba471098be2"';
 const recipientHash = 'd377e655ea2dabbd46f5e29f4678dd91f4312bb22b0757e38439273775bc0f8f';
 
 function checkRecipient(name, html) {
@@ -21,7 +22,10 @@ function checkRecipient(name, html) {
       (html.match(/\bname=["']access_key["']/gi) || []).length !== 1) {
     throw new Error('Review Web3Forms recipient in ' + name);
   }
-  return html.replace(input[0], '');
+  if (!fields.includes(captchaAttribute) || (html.match(/\bdata-sitekey=/gi) || []).length !== 1) {
+    throw new Error('Review hCaptcha site key in ' + name);
+  }
+  return html.replace(input[0], '').replace(captchaAttribute, '');
 }
 
 // Fail the build without printing the matching content.

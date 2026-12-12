@@ -266,6 +266,7 @@ const compactBenefits = window.matchMedia('(max-width: 1100px), (prefers-reduced
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (dialog.open) return;
+    form.dispatchEvent(new Event('handybiz-form-move'));
     fields.append(form);
     form.prepend(topicGroup);
     defaultTopic = !topic.value;
@@ -293,6 +294,7 @@ const compactBenefits = window.matchMedia('(max-width: 1100px), (prefers-reduced
     if (defaultTopic) topic.value = '';
     form.insertBefore(topicGroup, topicPosition);
     message.placeholder = placeholder;
+    form.dispatchEvent(new Event('handybiz-form-move'));
     originalParent.append(form);
     launch.focus({ preventScroll: true });
   });

@@ -232,11 +232,18 @@ test('Trzy formularze kierują zgłoszenia prosto do tego samego odbiorcy Web3Fo
   const client = read('inquiry-submit.js');
   const csp = require('../vercel.json').headers[0].headers.find(h => h.key === 'Content-Security-Policy').value;
   assert.ok(csp.includes('form-action ' + endpoint + ';'));
-  assert.ok(csp.includes("connect-src 'self' " + endpoint + ';'));
+  assert.ok(csp.includes("connect-src 'self' " + endpoint + ' https://hcaptcha.com https://*.hcaptcha.com;'));
+  assert.ok(csp.includes("script-src 'self' https://js.hcaptcha.com/1/api.js;"));
+  assert.ok(csp.includes('frame-src https://hcaptcha.com https://*.hcaptcha.com;'));
+  assert.ok(csp.includes("require-trusted-types-for 'script'"));
+  assert.ok(client.includes("data.set('h-captcha-response', token)"));
   assert.ok(client.includes('fetch(form.action,') && !client.includes('/api/form-config'));
   for (const name of ['index.html', 'kontakt.html', 'bezplatna-konsultacja.html']) {
     const html = read(name);
     assert.ok(!checkRecipient(name, html).includes('name="access_key"'));
+    assert.ok(/class="inquiry-captcha"[^>]+data-sitekey=[^]+?<button[^>]+type="submit"[^>]* disabled>/.test(html), name);
+    assert.throws(() => checkRecipient(name, html.replace(/data-sitekey="[^"]+"/, 'data-sitekey="' + randomUUID() + '"')), /hCaptcha/);
+    assert.throws(() => checkRecipient(name, html.replace('</form>', '<div data-sitekey=""></div></form>')), /hCaptcha/);
     assert.throws(() => checkRecipient(name, html.replace(endpoint, '/other')), /recipient/);
     assert.throws(() => checkRecipient(name, html.replace('name="access_key"', 'name="other"')), /recipient/);
   }
