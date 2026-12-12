@@ -183,5 +183,23 @@
   });
   language();
   document.addEventListener('handybiz-language-change', language);
-  button.hidden = false;
+
+  // The home page uses a section for the hero, other pages use a header.
+  const hero = document.querySelector('h1')?.closest('section, header');
+  if (!hero) {
+    button.hidden = false;
+  } else if ('IntersectionObserver' in window) {
+    // At the viewport edge isIntersecting can still be true with zero visible area.
+    new IntersectionObserver(([entry]) => {
+      button.hidden = entry.boundingClientRect.bottom > 0;
+    }, { threshold: Number.EPSILON }).observe(hero);
+  } else {
+    function syncLauncher() {
+      const hidden = hero.getBoundingClientRect().bottom > 0;
+      if (button.hidden !== hidden) button.hidden = hidden;
+    }
+    window.addEventListener('scroll', syncLauncher, { passive: true });
+    window.addEventListener('resize', syncLauncher);
+    syncLauncher();
+  }
 })();

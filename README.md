@@ -18,7 +18,7 @@ Statyczne strony HTML, CSS i JavaScript. Podgląd i testy korzystają z Node.js 
 
 ## Asystent HANDYBIZ
 
-Skrypt budujący wstawia `partials/chat.html` i tworzy indeks odpowiedzi z publicznych opisów usług, profili agentów i FAQ. Pomija podstrony z formularzem. Na stronie głównej i w kalkulatorze chmurka znika, kiedy widać pola do wypełnienia.
+Skrypt budujący wstawia `partials/chat.html` i tworzy indeks odpowiedzi z publicznych opisów usług, profili agentów i FAQ. Pomija podstrony z formularzem. Chmurka pojawia się dopiero po przewinięciu sekcji z głównym nagłówkiem strony. Na stronie głównej i w kalkulatorze znika, kiedy widać pola do wypełnienia.
 
 Po otwarciu okna przeglądarka pobiera indeks i moduł `chat-answers.js`. Dopasowanie pytań odbywa się lokalnie. Zamknięcie okna usuwa rozmowę. Do formularza trafia wyłącznie wybrany temat. Wiadomość wysyła użytkownik.
 
