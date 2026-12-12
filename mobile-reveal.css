@@ -1,0 +1,21 @@
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes mobile-text-in {
+    from { opacity: 0; transform: translate3d(max(-90vw, -360px), 0, 0); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .mobile-reveal:not(:focus-within) {
+    animation: mobile-text-in .72s cubic-bezier(.16, 1, .3, 1) var(--entry-delay, 0ms) backwards;
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: cover 0% cover 26%) {
+    /* Clip the decorative line without making main the scroll container. */
+    body.ai-agents-offer main { overflow: clip; }
+
+    .mobile-reveal:not(:focus-within) {
+      animation-duration: auto;
+      animation-timeline: view(block);
+      animation-range: cover 0% cover 26%;
+    }
+  }
+}

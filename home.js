@@ -538,22 +538,6 @@ if ('IntersectionObserver' in window) {
     });
   }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
   revealEls.forEach(el => revObs.observe(el));
-  const rows = document.querySelectorAll('.benefits-mobile-services li');
-  const rowObserver = new IntersectionObserver(entries => {
-    let order = 0;
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      rowObserver.unobserve(target);
-      if (reducedMotion.matches) continue;
-      target.style.setProperty('--row-delay', order++ * 100 + 'ms');
-      target.classList.add('entering');
-      target.addEventListener('animationend', () => {
-        target.classList.remove('entering');
-        target.style.removeProperty('--row-delay');
-      }, { once: true });
-    }
-  });
-  rows.forEach(row => rowObserver.observe(row));
 } else {
   revealEls.forEach(el => el.classList.add('in'));
 }
@@ -651,6 +635,7 @@ syncServiceScroll();
 
 /* -- BENEFITS REEL -- */
 const benefitsScroll = document.getElementById('benefits-scroll');
+const mobileServices = window.matchMedia('(max-width: 768px)');
 const benefitsHeading = document.querySelector('.benefits-heading');
 const serviceShowcase = document.querySelector('.service-showcase');
 const serviceServicesHeading = document.querySelector('.service-services-heading');
@@ -972,7 +957,7 @@ function updateBenefitHeadingScroll() {
   const scrollingDown = scrollDelta > 2;
   howLastScrollY = currentScrollY;
   // Read section positions together before updating animated styles.
-  const benefitsRect = benefitsScroll?.getBoundingClientRect();
+  const benefitsRect = mobileServices.matches ? null : benefitsScroll?.getBoundingClientRect();
   const menuRect = compactBenefits.matches ? null : benefitsMenu?.getBoundingClientRect();
   const serviceRect = serviceShowcase?.getBoundingClientRect();
   const howRect = howSection?.getBoundingClientRect();
