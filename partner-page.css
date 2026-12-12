@@ -6,3 +6,7 @@
   max-width: 22ch;
   text-wrap: balance;
 }
+
+@media (max-width: 960px) {
+  .partner-offer #partner-process-title { font-size: clamp(1rem, 5vw, 2.5rem); }
+}

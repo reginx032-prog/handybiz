@@ -89,8 +89,7 @@ body.web-store-page.offer-preview-open .page > nav { background: rgba(8,8,8,.97)
   .web-hero { min-height: 720px; min-height: min(760px,100svh); }
   .web-hero__inner { padding-block: 140px 100px; }
   .web-hero h1 { font-size: clamp(3rem,7.8vw,4.8rem); }
-  .web-details__grid, .web-faq__grid { grid-template-columns: 1fr; gap: 35px; }
-  .web-projects__heading { display: block; }
+  .web-faq__grid { grid-template-columns: 1fr; gap: 35px; }
 }
 @media (max-width: 600px) {
   .web-hero { min-height: 680px; min-height: max(680px,100svh); }
@@ -107,6 +106,37 @@ body.web-store-page.offer-preview-open .page > nav { background: rgba(8,8,8,.97)
   .web-case { gap: 30px; padding-block: 60px 75px; }
   .web-case__content h3 { font-size: clamp(2rem,9vw,3rem); }
   .web-case__details { gap: 18px; margin-top: 28px; }
+}
+@media (max-width: 960px) {
+  .web-details.offer-columns { padding-block: var(--offer-space); }
+  .web-projects.offer-columns { padding-top: var(--offer-space); }
+  .web-projects > .web-container { width: calc(100% - 2 * var(--offer-inset)); }
+  .web-details__grid, .web-projects__heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    gap: calc(var(--offer-gap) * 1.25);
+  }
+  .web-store-page .web-details__grid > div,
+  .web-store-page .web-projects__heading > * { box-shadow: none; }
+  .offer-columns .web-eyebrow {
+    margin-bottom: 1.3em;
+    font-size: clamp(.5625rem, 2.3vw, .7rem);
+    letter-spacing: .11em;
+    text-wrap: balance;
+  }
+  .web-details__grid h2, .web-projects__heading h2 {
+    font-size: clamp(1.125rem, 5.55vw, 2.5rem);
+    letter-spacing: -.045em;
+    text-wrap: balance;
+  }
+  .web-details__grid h2 br, .web-projects__heading h2 br { display: inline; }
+  .web-details__grid > div:last-child p, .web-projects__heading > p {
+    margin-top: 0;
+    font-size: var(--offer-text);
+    line-height: 1.48;
+  }
+  .web-details__grid > div:last-child p + p { margin-top: .8em; }
+  .web-projects__list { margin-top: clamp(28px, 8vw, 60px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .web-hero__media video { display: none; }
