@@ -54,11 +54,13 @@
     ['ewa', { label: 'Ewa', inquiry: 'agentkę Ewę' }],
     ['wlasny', { label: 'Spersonalizowany agent AI', inquiry: 'własnego agenta AI', englishLabel: 'Custom AI agent' }]
   ]);
-  const selectedAgent = agents.get(new URLSearchParams(location.search).get('agent'));
+  const params = new URLSearchParams(location.search);
+  const selectedAgent = agents.get(params.get('agent'));
 
   for (const form of document.querySelectorAll('form[data-inquiry-form]')) {
     const { topic, message, email, phone } = form.elements;
     const agentSelection = document.getElementById('contact-agent-selection');
+    const compareSystem = form.id === 'consultation-form' && params.get('porownanie') === 'system';
     let lastDraft = '';
 
     function updateDraft(event) {
@@ -79,6 +81,10 @@
         inquiry = en
           ? `We would like to see ${agent.englishLabel ? 'a custom AI agent' : agent.label} in action.`
           : `chcielibyśmy zapytać o ${agent.inquiry} i zobaczyć, jak działa.`;
+      } else if (compareSystem && topic.value === 'aplikacja') {
+        inquiry = en
+          ? 'We would like to compare our subscriptions with the cost of building and maintaining a custom system.'
+          : 'chcielibyśmy porównać nasze opłaty za programy z kosztem budowy i utrzymania własnego systemu.';
       }
 
       const meeting = en ? 'Please contact us to arrange an online meeting.' : 'Prosimy o kontakt, żeby umówić spotkanie online.';
@@ -92,6 +98,7 @@
     }
 
     if (selectedAgent && !topic.value) topic.value = 'agent-ai';
+    if (compareSystem && !topic.value) topic.value = 'aplikacja';
     topic.addEventListener('change', updateDraft);
     for (const field of [email, phone]) {
       field.addEventListener('input', updateDraft);

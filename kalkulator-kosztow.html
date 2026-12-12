@@ -161,12 +161,9 @@
   <main>
     <div class="ai-scroll-line" aria-hidden="true">
       <svg viewBox="0 0 1000 3300" preserveAspectRatio="none">
-        <defs>
-          <marker id="ai-gold-arrow" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto" markerUnits="strokeWidth">
-            <path d="M2 2 L16 9 L2 16 L6 9 Z"></path>
-          </marker>
-        </defs>
-        <path class="ai-scroll-path" data-marker-end="url(#ai-gold-arrow)" d="M760 120 C945 210 900 405 610 520 C285 650 42 610 62 850 C88 1110 910 1015 955 1265 C1005 1540 78 1425 75 1740 C72 2055 930 1915 930 2225 C930 2475 105 2395 120 2685 C132 2865 430 2815 595 2880 C735 2940 650 3060 505 3110 C395 3148 310 3190 250 3240"></path>
+        <path class="ai-scroll-path" d="M760 120 C945 210 900 405 610 520 C285 650 42 610 62 850 C88 1110 910 1015 955 1265 C1005 1540 78 1425 75 1740 C72 2055 930 1915 930 2225 C930 2475 105 2395 120 2685 C132 2865 430 2815 595 2880"></path>
+        <path class="ai-scroll-path cost-cta-curve" pathLength="1" visibility="hidden" d="M595 2880 C735 2940 650 3060 505 3110 C395 3148 310 3190 250 3240"></path>
+        <path class="cost-cta-arrow" visibility="hidden" fill="currentColor" d="M0 0 L-26 -10 L-19 0 L-26 10 Z"></path>
       </svg>
     </div>
     <section class="automation-section cost-section" id="kalkulator" aria-labelledby="cost-title">
@@ -267,15 +264,16 @@
                   </div>
                 </template>
                 <div id="bill-insight" hidden>
-                  <p class="automation-eyebrow">NAJWIĘKSZA OPŁATA PO ZMIANIE</p>
+                  <p class="automation-eyebrow" id="bill-heading">Największy abonament</p>
                   <strong id="largest-bill"></strong>
                   <p id="bill-check"></p>
+                  <a class="cost-system-link" href="bezplatna-konsultacja.html?porownanie=system#consultation-form">Sprawdź, czy własny system będzie tańszy <span aria-hidden="true">↗</span></a>
                 </div>
                 <div class="cost-tools">
                   <button type="button" id="reset-cost">Przywróć przykład</button>
                 </div>
               </section>
-              <section class="cost-quote" data-scroll-line-target aria-labelledby="quote-heading">
+              <section class="cost-quote" aria-labelledby="quote-heading">
                 <h3 id="quote-heading"><span id="quote-step">03</span> Agent AI czy nowy etat?</h3>
                 <p>Wpisz kwoty netto z wyceny. Koszt wdrożenia rozkładamy na 12 miesięcy. Puste pole liczymy jako 0 zł.</p>
                 <div class="cost-grid">
@@ -333,13 +331,13 @@
                 </div>
                 <div id="bill-result" class="cost-metric">
                   <div class="cost-kicker">
-                    <h4>Oszczędności na abonamentach</h4>
+                    <h4 id="bill-result-title">Koszt abonamentów</h4>
                     <fieldset aria-label="Okres porównania abonamentów">
                       <label><input type="radio" name="period" value="1">Miesiąc</label>
                       <label><input type="radio" name="period" value="12" checked>Rok</label>
                     </fieldset>
                   </div>
-                  <strong id="reduction"></strong>
+                  <strong id="bill-value"></strong>
                   <small id="saving-detail"></small>
                   <dl class="cost-chart">
                     <div><dt>Obecnie</dt><dd id="before"></dd></div>
@@ -365,7 +363,7 @@
                   <a id="solution" href="oferta-automatyzacja.html"></a>
                   <p id="advice"></p>
                 </div>
-                <a class="automation-button automation-button--primary" href="bezplatna-konsultacja.html">Omów wynik z HANDYBIZ <span aria-hidden="true">↗</span></a>
+                <a id="result-contact" class="automation-button automation-button--primary" href="bezplatna-konsultacja.html"><span>Omów wynik z HANDYBIZ</span> <span aria-hidden="true">↗</span></a>
               </div>
               <span id="cost-live" class="cost-sr" role="status" aria-atomic="true"></span>
             </aside>
@@ -378,7 +376,7 @@
     <div class="offer-ending__panel">
       <section class="automation-section automation-cta" aria-labelledby="automation-cta-title">
         <div class="automation-container">
-          <p class="automation-eyebrow">POROZMAWIAJMY</p>
+          <p class="automation-eyebrow" data-scroll-line-target>POROZMAWIAJMY</p>
           <h2 id="automation-cta-title">Co opłaca się <br>zmienić najpierw?</h2>
           <p>Pokaż nam, jak zespół obsługuje jedno zamówienie lub zapytanie. Sprawdzimy, które kroki może przejąć agent AI, gdzie wystarczy połączyć programy i kiedy warto zbudować własny system.</p>
           <a class="automation-button automation-button--primary" href="bezplatna-konsultacja.html">Umów bezpłatną konsultację <span aria-hidden="true">↗</span></a>

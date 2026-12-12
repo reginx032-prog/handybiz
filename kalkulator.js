@@ -84,15 +84,15 @@ const solutions = {
   agent: ['Agent AI dla Twojej firmy', 'oferta-agenci-ai.html']
 };
 
-const billChecks = {
-  crm: 'Porównaj listę płatnych kont z osobami, które korzystały z CRM w ostatnim miesiącu.',
-  accounts: 'Sprawdź, czy biuro rachunkowe udostępnia już te same funkcje w cenie obsługi.',
-  warehouse: 'Sprawdź, za ile kont magazynowych płacisz i które są nadal używane.',
-  hr: 'Sprawdź, czy Twój program kadrowy obsługuje już urlopy i ewidencję czasu pracy.',
-  helpdesk: 'Porównaj liczbę płatnych kont z liczbą osób, które faktycznie odpowiadają na zgłoszenia.',
-  documents: 'Sprawdź, ile osób zatwierdza dokumenty i potrzebuje pełnego dostępu do programu.',
-  projects: 'Porównaj liczbę płatnych kont z liczbą osób, które planują pracę i przygotowują raporty.',
-  other: 'Rozpisz tę kwotę na osobne faktury i sprawdź, które aplikacje dublują swoje funkcje.'
+const systemOffers = {
+  crm: 'W HANDYBIZ stworzymy CRM do wycen, ofert i zamówień. Dodasz kolejnych handlowców bez dopłat za konta.',
+  accounts: 'W HANDYBIZ połączymy faktury i płatności z Twoją księgowością. Sprawdzimy, które płatne dodatki możesz zastąpić własnym modułem.',
+  warehouse: 'W HANDYBIZ zbudujemy system do obsługi stanów, zamówień i wysyłek. Dodasz nowe stanowiska bez dopłat za licencje.',
+  hr: 'W HANDYBIZ połączymy grafiki, urlopy i ewidencję czasu pracy w jednym panelu. Nowi pracownicy dostaną dostęp bez dopłat za konta.',
+  helpdesk: 'W HANDYBIZ zbudujemy panel reklamacji z historią zamówień i terminami odpowiedzi. Włączysz do obsługi cały zespół bez opłat za kolejne konta.',
+  documents: 'W HANDYBIZ stworzymy obieg dokumentów według zasad Twojej firmy. Każda osoba, która zatwierdza dokumenty, zyska dostęp bez dodatkowej licencji.',
+  projects: 'W HANDYBIZ połączymy planowanie zleceń i raporty w jednym systemie. Udostępnisz go całemu zespołowi bez dopłat za konta.',
+  other: 'W HANDYBIZ sprawdzimy, które aplikacje możemy zastąpić jednym systemem z funkcjami, z których korzysta Twój zespół.'
 };
 
 const cents = value => Math.round(value * 100);
@@ -152,6 +152,18 @@ function estimateCost({ tasks, days, salary, burden, bills }) {
     value: workValue(employer, minutes), annualValue: workValue(employer, minutes, 12)
   };
   return result;
+}
+
+function billMetric({ before, reduction }, months) {
+  if (!before) return null;
+  if (reduction > 0) {
+    return { title: 'Oszczędności na abonamentach', amount: cents(reduction) * months / 100 };
+  }
+  return {
+    title: 'Koszt abonamentów',
+    amount: cents(before) * months / 100,
+    threeYears: cents(before) * 36 / 100
+  };
 }
 
 function readCostNumber(input) {
@@ -325,12 +337,15 @@ function initCalculator() {
   const billSection = byId('bill-section');
   const quoteSection = fields.querySelector('.cost-quote');
   const defaultTitle = byId('result-title').textContent;
+  const contact = byId('result-contact');
+  const defaultContact = contact.getAttribute('href');
+  const defaultContactLabel = contact.firstElementChild.textContent;
+  const systemContact = byId('bill-insight').querySelector('a').getAttribute('href');
 
   function syncBills(selected) {
     const plan = billPlan(selected);
     const agent = usesAgent(selected);
     billSection.hidden = agent;
-    byId('bill-result').hidden = agent;
     byId('agent-result').hidden = !agent;
     if (!agent) byId('time-margin').hidden = true;
     set('quote-step', agent ? '02' : '03');
@@ -485,21 +500,38 @@ function initCalculator() {
     return ' ' + title + ' ' + money(Math.abs(net)) + '.';
   }
 
-  function showBillResult(data, result) {
+  function showBillResult(result) {
+    const { largest, before, reduction } = result;
     const period = Number(selection('period'));
+    const metric = billMetric(result, period);
+    byId('bill-insight').hidden = !largest;
+    byId('bill-result').hidden = !metric;
+    contact.setAttribute('href', largest ? systemContact : defaultContact);
+    contact.firstElementChild.textContent = largest ? 'Porównaj koszty z HANDYBIZ' : defaultContactLabel;
+    if (!metric) return '';
+
+    if (largest) {
+      set('bill-heading', reduction ? 'Największa opłata po zmianie' : 'Największy abonament');
+      set('largest-bill', largest.name + ' · ' + money(largest.monthly * 12) + ' rocznie');
+      set('bill-check', systemOffers[largest.id]);
+    }
+
     const label = period === 12 ? 'rocznie' : 'miesięcznie';
-    for (const id of ['before', 'after', 'reduction']) set(id, money(result[id] * period));
-    const changed = data.bills.filter(bill => bill.amount && ['reduce', 'cancel'].includes(bill.mode));
-    const cancelCRM = changed.length === 1 && changed[0].id === 'crm' && changed[0].mode === 'cancel';
-    const detail = cancelCRM ? 'Tyle wynosi koszt abonamentu CRM, z którego rezygnujesz.' :
-      'Tyle wynosi różnica między obecnymi a nowymi opłatami.';
-    set('saving-detail', changed.length
-      ? detail + ' Wynik nie obejmuje kosztów wdrożenia i utrzymania.'
-      : 'Opłaty pozostają bez zmian. Sprawdź, ile czasu odzyska zespół.');
+    const amount = money(metric.amount);
+    set('bill-result-title', metric.title);
+    set('bill-value', amount);
+    set('saving-detail', reduction
+      ? 'Tyle zaoszczędzisz na opłatach przed odliczeniem kosztów wdrożenia i utrzymania.'
+      : 'Przy obecnych stawkach 3 lata abonamentów to ' + money(metric.threeYears) +
+        '. Sprawdzimy, czy budowa i utrzymanie własnego systemu przez ten czas będą tańsze.');
     const chart = fields.querySelector('.cost-chart');
-    chart.style.setProperty('--before', result.before ? '100%' : '0%');
-    chart.style.setProperty('--after', (result.before ? result.after / result.before * 100 : 0) + '%');
-    return ' Oszczędności na abonamentach wynoszą ' + money(result.reduction * period) + ' ' + label + '.';
+    chart.hidden = !reduction;
+    if (reduction) {
+      set('before', money(before * period));
+      set('after', money(result.after * period));
+      chart.style.setProperty('--after', (result.after / before * 100) + '%');
+    }
+    return ' ' + metric.title + ' ' + amount + ' ' + label + '.';
   }
 
   function update() {
@@ -521,12 +553,6 @@ function initCalculator() {
     }
     set('cost-error', '');
     const result = estimateCost(data);
-    const { largest } = result;
-    byId('bill-insight').hidden = !largest;
-    if (largest) {
-      set('largest-bill', largest.name + ' · ' + money(largest.monthly * 12) + ' rocznie');
-      set('bill-check', billChecks[largest.id]);
-    }
     set('rate', money(data.salary) + ' brutto · ' + money(result.rate) + '/godz.');
     const month = laborMoney.format(result.value);
     const year = laborMoney.format(result.annualValue);
@@ -536,7 +562,7 @@ function initCalculator() {
     set('mobile-year', year);
     set('hours-month', format(result.hours) + ' godz. pracy');
     set('hours-year', format(result.hours * 12) + ' godz. pracy');
-    const billText = result.agent ? '' : showBillResult(data, result);
+    const billText = showBillResult(result);
     byId('agent-comparison').hidden = false;
     const quoteText = showComparison(data, result);
     let best = data.tasks[0];
@@ -601,5 +627,5 @@ function initCalculator() {
   fields.hidden = false;
 }
 
-if (typeof module !== 'undefined') module.exports = { companyProfiles, profileForStaff, processes, billPlan, scaleInvoice, compareAgent, estimateCost, readCostNumber };
+if (typeof module !== 'undefined') module.exports = { companyProfiles, profileForStaff, processes, billPlan, billMetric, scaleInvoice, compareAgent, estimateCost, readCostNumber };
 else initCalculator();

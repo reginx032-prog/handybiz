@@ -4,7 +4,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const { randomUUID } = require('node:crypto');
 const { publicFiles, privateContent, checkRecipient, withQuestions } = require('./build-site.cjs');
-const { companyProfiles, profileForStaff, processes, billPlan, scaleInvoice, compareAgent, estimateCost, readCostNumber } = require('../kalkulator.js');
+const { companyProfiles, profileForStaff, processes, billPlan, billMetric, scaleInvoice, compareAgent, estimateCost, readCostNumber } = require('../kalkulator.js');
 
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -30,7 +30,7 @@ test('Progi liczby pracowników i przypisanie przykładów', () => {
 
 test('Miesięczna i roczna wartość pracy są przed abonamentami', () => {
   const html = read('kalkulator-kosztow.html');
-  const positions = ['labor-month', 'labor-year', 'reduction'].map(id => html.indexOf('id="' + id + '"'));
+  const positions = ['labor-month', 'labor-year', 'bill-value'].map(id => html.indexOf('id="' + id + '"'));
   assert.ok(positions[0] > 0 && positions[0] < positions[1] && positions[1] < positions[2]);
   const result = estimateCost(scenario('medium'));
   assert.equal(Math.round(result.value * 100), 841885);
@@ -130,6 +130,25 @@ test('Wspólne konta i opłaty stałe liczymy raz, dla użytkowników danego pro
   assert.equal(plan.get('accounts').amount, 139);
   assert.deepEqual(billPlan(tasks.filter(task => task.id !== 'erp')).get('warehouse'),
     { users: 3, amount: 840, shared: false });
+});
+
+test('Oferty i wyceny pokazują koszt CRM bez doliczania go do oszczędności', () => {
+  const tasks = [{ id: 'offers', people: 3, minutes: 30 }];
+  const bills = [{ id: 'crm', amount: billPlan(tasks).get('crm').amount, mode: 'keep' }];
+  const result = estimateCost({ ...scenario(), tasks, bills });
+  assert.deepEqual(billMetric(result, 12), { title: 'Koszt abonamentów', amount: 6084, threeYears: 18252 });
+  assert.equal(billMetric(result, 1).amount, 507);
+  assert.equal(compareAgent(result).benefits, result.annualValue);
+  assert.equal(billMetric(estimateCost({ ...scenario(), tasks, bills: [] }), 12), null);
+});
+
+test('Po zmianie abonamentu pokazujemy wyłącznie różnicę w kosztach', () => {
+  const bills = [{ id: 'crm', amount: 507, mode: 'reduce', newAmount: 319.99 }];
+  const result = estimateCost({ ...scenario(), bills });
+  assert.deepEqual(billMetric(result, 12), { title: 'Oszczędności na abonamentach', amount: 2244.12 });
+  assert.equal(billMetric(result, 1).amount, 187.01);
+  bills[0].mode = 'cancel';
+  assert.equal(billMetric(estimateCost({ ...scenario(), bills }), 12).amount, 6084);
 });
 
 test('Największa pozostała opłata uwzględnia redukcje i pomija wycofane usługi', () => {
