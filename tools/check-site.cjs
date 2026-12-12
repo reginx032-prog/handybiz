@@ -447,6 +447,21 @@ test('Czat rozróżnia cennik, wycenę i opłacalność oraz pamięta ostatni te
   assert.match(ask('Gdzie go znajdę?', form.state).text, /pod polem/);
 });
 
+test('Pytania o branże i terminy prowadzą do właściwych miejsc na stronie', async () => {
+  const { createAssistant } = await import('../chat-answers.js');
+  const ask = createAssistant(chatKnowledge(publicFiles()));
+  for (const q of ['Z jakimi firmami pracujecie?', 'Jakie branze wspieracie?', 'Czy obsługujecie restauracje?']) {
+    assert.match(ask(q).text, /Nie mamy ograniczeń branżowych/);
+  }
+  const target = 'bezplatna-konsultacja.html#consultation-form';
+  assert.ok(read('bezplatna-konsultacja.html').includes('id="consultation-form"'));
+  for (const q of ['Kiedy macie wolny czas?', 'Jak mozna sie spotkac?', 'Chcę umówić rozmowę']) {
+    assert.equal(ask(q).url, target);
+    assert.equal(ask('Daj link', ask(q).state).url, target);
+  }
+  assert.match(ask('Czy agent może umówić wizytę?').url, /#agent-tomasz$/);
+});
+
 test('Asystent kończy rozmowę bez kolejnych zachęt, a po nowym pytaniu wraca do oferty', async () => {
   const { createAssistant } = await import('../chat-answers.js');
   const ask = createAssistant(chatKnowledge(publicFiles()));

@@ -313,18 +313,41 @@ export function createAssistant(entries, english = false) {
       label: copy('Proces współpracy', 'How we work'), intent: 'process',
       options: english ? ['Free consultation'] : ['Kiedy możemy się spotkać?', 'Co przygotować na rozmowę?'] };
   }
-  function meetingDetails(q, state) {
-    const date = bookingWhen.test(q);
-    if (date) {
-      const days = cards.find(e => e.heading.includes('jakie dni'));
-      return { ...result('meeting', copy((days?.text || '') + ' Podaj dogodny termin w formularzu. Zespół potwierdzi dostępność. Nie mam wglądu w kalendarz.',
-        'We usually work Monday to Friday, with occasional Saturday appointments. Suggest a time in the form. Our team will confirm availability.'), days?.url), intent: 'date', handoff: true,
-        options: english ? [] : ['Jak wygląda spotkanie?', 'Czy możemy porozmawiać online?'] };
-    }
-    const details = state.intent === 'date' || expand.test(q) || /wyglada|przebiega/.test(q);
-    return { ...result('meeting', details ? copy('Najczęściej rozmawiamy online. Opowiedz, co chcesz usprawnić i z jakich narzędzi korzystasz. Wspólnie ustalimy pierwszy krok. Rozmowa jest bezpłatna i nie zobowiązuje do współpracy.',
-      'We usually meet online. Describe your goals and tools, and we will agree on the first step. The consultation is free and carries no obligation.') : undefined),
-      intent: 'meeting', options: english ? [] : ['Jak przygotować się do rozmowy?', 'Gdzie jest formularz?'] };
+  function industryReply(q, state) {
+    const audience = /\b(?:kogo (?:obslugujecie|wspieracie)|komu pomagacie|z kim (?:pracujecie|wspolpracujecie)|dla kogo|jakie firmy|jakich (?:firm|klientow|sektorow)|jakimi firmami|jakimi klientami|kto (?:moze skorzystac|jest waszym klientem)|branz\w*|sektorach|industries|who do you work with)\b/;
+    const field = /\b(?:budowl|nieruchom|medycz|stomatolog|dentyst|kosmetycz|fryzjer|beauty|restaurac|gastronom|hotel|transport|spedycj|logistycz|prawni|kancelari|handlow|producen|produkcyjn|warsztat|motoryzac|gabinet|edukac|rolni|przemysl|niszow)/;
+    const specific = field.test(q) && (state.intent === 'industry' || /dla |obsluguj|wspolprac|pracujecie z|prowadze|prowadzimy|mam |pomozecie/.test(q));
+    if (!audience.test(q) && !specific) return;
+    if (/cena|ile koszt|jakie uslugi|czy warto|jak dziala|kogo .*przekaz|dla kogo jest (?:agent|kalkulator)/.test(q)) return;
+    const past = /doswiadczen|juz (?:robili|obslugiwali)|realizacj|portfolio|przyklad/.test(q);
+    const text = past
+      ? copy('W realizacjach znajdziesz m.in. projekty dla przemysłu, lokalnych usług ostrzenia i wynajmu aut na ślub. Jeśli szukasz przykładu z konkretnej branży, zapytaj nas na hello@handybiz.pl.',
+        'Our portfolio includes industrial services, local sharpening services and wedding car hire. Ask us at hello@handybiz.pl for a specific example.')
+      : copy('Nie mamy ograniczeń branżowych. Jeśli Twoja firma działa w niszy albo ma nietypowe wymagania, opowiedz nam, jak pracujesz i co chcesz usprawnić. Sprawdzimy, jak możemy Ci pomóc.',
+        'We work across industries. If you have a niche business or unusual requirements, tell us how you work and what you want to improve. We’ll see how we can help.');
+    return { text, intent: 'industry', topic: 'inne', url: services.work[0], label: name('work'),
+      options: english ? ['Free consultation'] : ['Jak wygląda współpraca?', 'Jak umówić spotkanie?'] };
+  }
+  function meetingLink(q, state) {
+    const availability = /(?:macie|masz|mielibyscie|znajdziecie|znajdziemy|bedziecie mieli) (?:wolny |troche |chwile )?(?:czas|termin|chwil)|woln\w* termin|kiedy (?:mozna |jestescie )?(?:dostepni|spotka|sie widzi)|kiedy (?:wam )?pasuje|kiedy moze(?:cie|my) (?:sie spotkac|porozmawiac)|when are you (?:free|available)/;
+    const wantsDate = bookingWhen.test(q) && (booking.test(q) || state.key === 'meeting' || /pracujecie|dostepni/.test(q));
+    const wantsMeeting = /\b(?:spotkac|spotkajmy|umow\w* (?:sie|na|spotka\w*|rozmow\w*|konsult\w*)|zarezerwowac (?:rozmowe|konsultacje)|chc\w* (?:z wami )?(?:pogadac|porozmawiac)|jak (?:moge |mozna )?(?:sie )?(?:spotka|umow|pogadac|porozmawiac)|link do (?:spotkani|konsultac)|book a (?:meeting|consultation)|how can we meet)/;
+    const date = wantsDate || availability.test(q);
+    if (!date && !wantsMeeting.test(q)) return;
+    if (/wycen|wdrozen|termin (?:realizacj|dostaw|wizyty)|ile (?:czasu|trwa)|po godzinach|(?:agent|tomasz).*(?:umow|termin)/.test(q)) return;
+    const text = date
+      ? copy('Zwykle spotykamy się od poniedziałku do piątku. Czasem możliwa jest też sobota. W formularzu zaproponuj dzień i godzinę. Zespół potwierdzi dostępność.',
+        'We usually meet Monday to Friday, with occasional Saturday appointments. Suggest a time in the form and our team will confirm availability.')
+      : copy('Wypełnij krótki formularz i zaproponuj dogodny termin. Najczęściej rozmawiamy online. Pierwsza konsultacja jest bezpłatna i do niczego Cię nie zobowiązuje.',
+        'Use the form to suggest a time. We usually meet online. The first consultation is free, with no obligation.');
+    return { ...result('meeting', text, services.meeting[0] + '#consultation-form'), quiet: true,
+      label: copy('Otwórz formularz konsultacji', 'Open the consultation form'), intent: date ? 'date' : 'meeting',
+      options: english ? [] : ['Jak wygląda spotkanie?', 'Jak przygotować się do rozmowy?'] };
+  }
+  function meetingDetails() {
+    return { ...result('meeting', copy('Najczęściej rozmawiamy online. Opowiedz, co chcesz usprawnić i z jakich narzędzi korzystasz. Wspólnie ustalimy pierwszy krok. Rozmowa jest bezpłatna i nie zobowiązuje do współpracy.',
+      'We usually meet online. Describe your goals and tools, and we will agree on the first step. The consultation is free and carries no obligation.')),
+      intent: 'meeting', options: english ? [] : ['Jak przygotować się do rozmowy?', 'Jak umówić spotkanie?'] };
   }
   function farewell(state) {
     const texts = english ? [
@@ -452,11 +475,20 @@ export function createAssistant(entries, english = false) {
       if (pattern.test(q)) return { ...result('privacy', copy(pl, en), services.privacy[0] + '#' + anchor), quiet: true, options: [] };
     }
     if (/^prywatnosc$|polityk\w* prywatnosci|danymi (?:klient|osobow)|dane osobowe|rodo\b|privacy policy/.test(q)) return { ...result('privacy'), quiet: true, options: [] };
+    if (signals.ai.test(q) && /\b(?:umow|zarezerw)\w*.*(?:wizy|termin|spotkan)/.test(q)) {
+      return result('ai', copy('Po połączeniu z kalendarzem Tomasz może zaproponować wolne terminy podczas rozmowy z klientem i wysłać SMS z potwierdzeniem wizyty.',
+        'When connected to a calendar, Tomasz can offer available times during a call and send a confirmation by SMS.'), services.ai[0] + '#agent-tomasz');
+    }
+    const direct = meetingLink(q, state) || industryReply(q, state);
+    if (direct) return direct;
     if (/oddzwon|numer tel|jak (?:do was )?(?:zadzwonic|napisac)|jak wyslac (?:wiadomosc|zapytanie|zgloszenie)|z (?:wami|kims|czlowiekiem|zespol\w*) (?:pogadac|porozmawiac)|kontakt do (?:was|firmy|zespolu)|macie e ?mail|gdzie was znajde/.test(q)) return { ...result('contact'), handoff: true, options: [] };
     if (/(?:podac|zostawic|przekazac|wpisac).*(?:mail|telefon|dane|numer)/.test(q)) {
       return { ...formHelp(state), text: copy('Dane kontaktowe wpisz w formularzu pod linkiem na dole. Nie podawaj ich w czacie. Wiadomość trafi do zespołu dopiero po wysłaniu formularza.', 'Use the form below for contact details. Do not share them here. The team receives your enquiry only when you submit it.') };
     }
     const locating = /^(?:a |no )?(?:gdzie (?:on |go |to |ten )?(?:jest|znajde|szukac|kliknac|mam kliknac)|daj link|pokaz mi|ktory|jaki|gdzie|tu|tutaj|jak tam wejsc)$/;
+    if (context === 'meeting' && (/\bformularz/.test(q) || /^(?:daj link|gdzie kliknac|gdzie on jest|gdzie go znajde)$/.test(q))) {
+      return meetingLink('umow spotkanie', state);
+    }
     if ((locating.test(q) && ['form', 'unknown', 'contact'].includes(state.intent)) ||
       (/\bformularz/.test(q) && !/wycen|zalacz|integrac|dodac|zrobic|stworzyc|wdroz|zbudow|zaprojekt|podpiac|na (?:moja|mojej) stron/.test(q))) {
       return formHelp(state, /gdzie|link|znajd|pokaz|klik|wejsc/.test(q) || state.intent === 'form');
@@ -475,13 +507,10 @@ export function createAssistant(entries, english = false) {
     if (context === 'meeting' && /placic|platna|darmowa|za darmo/.test(q)) return result('meeting');
     if (/^(?:ile za to chcecie|ile za to|za ile|jaki koszt|co z cena|jak z cena|ile mam zaplacic|ile to bedzie|ile bierzecie za to)$/.test(q)) return quoteKeys.includes(context) ? priced(context) : quotes();
     if (priceOnly.test(q) && !quoteKeys.includes(context) && context !== 'meeting') return quotes();
-    const askingWhen = bookingWhen.test(q) && (booking.test(q) || context === 'meeting' || /pracujecie|dostepni/.test(q));
-    if (askingWhen && !/wycen|wdrozen|realizacj|trwa|po godzinach/.test(q)) return meetingDetails(q, state);
-    if (follow && context === 'meeting') return meetingDetails(q, state);
+    if ((follow && context === 'meeting') || /jak (?:wyglada|przebiega) (?:pierwsza )?(?:rozmowa|konsultacja|spotkanie)/.test(q)) return meetingDetails();
     if (/^(?:a |czy |mozna |czy mozna )?(?:online|stacjonarnie|gdzie|na miejscu|czy online)$/.test(q) && context === 'meeting' && !english) {
       return fromCard('meeting', cards.find(e => e.heading.includes('stacjonarnie')));
     }
-    if (/umow\w* (?:sie |na )?(?:spotka|rozmow|konsult)|chc\w* (?:sie )?(?:spotkac|pogadac|porozmawiac)|jak (?:moge )?sie umowic/.test(q)) return formHelp(state, false);
     if (follow && !context) return /^(?:jak to dziala|jak dziala)$/.test(q) ? clarifySubject(state) : cooperation();
     if (follow && quoteKeys.includes(context)) {
       if (state.intent === 'price') return result(context);
