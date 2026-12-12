@@ -355,6 +355,7 @@ test('Odpowiedzi w danych strukturalnych wynikają z widocznych pytań', () => {
 
 test('Podstrony formularzy nie zawierają czatu ani odwołań do jego zasobów', () => {
   const chat = read('partials/chat.html');
+  assert.ok(read('.vercelignore').includes('!/partials/chat.html'));
   for (const page of ['kontakt.html', 'bezplatna-konsultacja.html']) {
     const source = read(page);
     assert.equal(withChat(page, source, chat), source);

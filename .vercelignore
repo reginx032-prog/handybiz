@@ -4,6 +4,9 @@
 !/tools/
 /tools/*
 !/tools/build-site.cjs
+!/partials/
+/partials/*
+!/partials/chat.html
 !/assets/
 !/*.html
 !/*.css
