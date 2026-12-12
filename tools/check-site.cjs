@@ -260,6 +260,7 @@ test('Menu, kotwice, formularze i pliki publiczne', () => {
     const html = read(file);
     assert.ok(html.replace(/\s+/g, ' ').includes(menu), 'Synchronizacja menu w ' + file);
     assert.ok(html.replace('href="blog.html" aria-current="page"', 'href="blog.html"').includes(footer), 'Stopka w ' + file);
+    assert.doesNotMatch(html, /<a\b[^>]*\bhref=["']#["']/i, file);
     const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), match => match[1]);
     assert.equal(ids.length, new Set(ids).size, file);
     for (const [, page, id] of html.matchAll(/href="([\w-]+\.html)?#([\w-]+)"/g)) {

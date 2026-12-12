@@ -1,4 +1,14 @@
-if (location.hash === "#pakiety") location.replace("#oferta");
+if (location.hash === '#pakiety') location.replace('#oferta');
+
+// Let the browser reach the linked section before cleaning the homepage URL.
+// A trailing '#' is only visible in href, not in location.hash.
+function clearHomeFragment() {
+  const { href } = location;
+  const fragment = href.indexOf('#');
+  if (fragment !== -1) history.replaceState(history.state, '', href.slice(0, fragment));
+}
+window.addEventListener('pageshow', clearHomeFragment);
+window.addEventListener('hashchange', clearHomeFragment);
 
 /* ── CANVAS PARTICLE NETWORK ── */
 (function () {
@@ -202,6 +212,13 @@ if (location.hash === "#pakiety") location.replace("#oferta");
 
 /* ── NAVBAR ── */
 const nav = document.getElementById('navbar');
+nav.querySelector('a.nav-logo').addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  event.preventDefault();
+  clearHomeFragment();
+  window.scrollTo({ top: 0 });
+});
+
 let scrollTicking = false;
 let lastScrolled = false;
 let lastScrollY = window.scrollY;
