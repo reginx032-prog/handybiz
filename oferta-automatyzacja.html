@@ -9,9 +9,8 @@
   <link rel="canonical" href="https://www.handybiz.pl/oferta-automatyzacja.html">
   <link rel="alternate" type="text/plain" href="https://www.handybiz.pl/llms.txt" title="HANDYBIZ information for AI assistants">
   <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/inter-v21-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-v21-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site-nav-brand.css">
   <link rel="stylesheet" href="site-offer-menu.css">
   <link rel="stylesheet" href="site-scale.css">
@@ -100,7 +99,7 @@
 <body class="service-page automation-page">
 <div class="page">
   <nav>
-    <a href="index.html" class="nav-logo" aria-label="HANDYBIZ, strona główna"><span class="nav-logo-icon" aria-hidden="true"><img class="nav-logo-mark" src="handybiz-mark-cut.png" alt="" width="39" height="39" decoding="async"></span><span class="nav-logo-text">HANDY<span>BIZ</span></span></a>
+    <a href="index.html" class="nav-logo" aria-label="HANDYBIZ, strona główna"><span class="nav-logo-icon" aria-hidden="true"><img class="nav-logo-mark" src="assets/responsive/mark-144.webp" alt="" width="39" height="39" decoding="async"></span><span class="nav-logo-text">HANDY<span>BIZ</span></span></a>
     <ul class="nav-links">
       <li class="nav-item-offer"><a href="index.html#oferta" aria-expanded="false" aria-controls="offer-menu">Oferta <span class="nav-offer-caret" aria-hidden="true"></span></a>
         <div class="offer-dropdown" id="offer-menu" role="region" aria-label="Dostępne usługi" inert>
@@ -346,7 +345,7 @@
       <section class="automation-section automation-cta" aria-labelledby="automation-cta-title">
         <div class="automation-container">
           <p class="automation-eyebrow">POROZMAWIAJMY</p>
-          <h2 id="automation-cta-title">Co zabiera czas<br>Twojemu zespołowi?</h2>
+          <h2 id="automation-cta-title">Co zabiera czas <br>Twojemu zespołowi?</h2>
           <p>Opisz jedno zadanie, które wraca co tydzień, i napisz, z jakich programów korzystasz. Na bezpłatnej konsultacji omówimy, od czego warto zacząć.</p>
           <a class="automation-button automation-button--primary" href="bezplatna-konsultacja.html">Umów bezpłatną konsultację <span aria-hidden="true">↗</span></a>
         </div>
@@ -356,7 +355,7 @@
     <div class="site-footer__main">
       <div class="site-footer__identity">
         <a class="site-footer__brand" href="index.html" aria-label="HANDYBIZ, strona główna">
-          <span class="site-footer__mark" aria-hidden="true"><img src="handybiz-mark-cut.png" alt="" width="39" height="39" loading="lazy" decoding="async"></span>
+          <span class="site-footer__mark" aria-hidden="true"><img src="assets/responsive/mark-144.webp" alt="" width="39" height="39" loading="lazy" decoding="async"></span>
           <span class="site-footer__wordmark">HANDY<span class="site-footer__brand-accent">BIZ</span></span>
         </a>
         <p class="site-footer__tagline">Agenci AI, automatyzacje i cyfrowe rozwiązania dopasowane do Twojej firmy.</p>
@@ -412,9 +411,9 @@
     </div>
   </div>
 </div>
-<script src="site-offer-menu.js?v=cost-link"></script>
-<script src="site-video.js"></script>
-<script src="oferta-menu.js?v=20261126-menu"></script>
-<script src="offer-cards.js?v=1"></script>
+<script defer src="site-offer-menu.js?v=cost-link"></script>
+<script defer src="site-video.js"></script>
+<script defer src="oferta-menu.js?v=20261126-menu"></script>
+<script defer src="offer-cards.js?v=1"></script>
 </body>
 </html>

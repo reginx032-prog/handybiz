@@ -21,7 +21,12 @@ const server = http.createServer(async (req, res) => {
   }
   let pathname;
   try {
-    pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    const url = new URL(req.url, 'http://127.0.0.1');
+    pathname = decodeURIComponent(url.pathname);
+    if (pathname === '/index.html') {
+      res.writeHead(308, { Location: '/' + url.search }).end();
+      return;
+    }
   } catch {
     res.writeHead(400).end();
     return;

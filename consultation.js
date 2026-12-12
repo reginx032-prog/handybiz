@@ -12,6 +12,7 @@ let lineVisible = false;
 let lineFrame = 0;
 
 function sizeConsultationLine() {
+  if (!desktopLines.matches) return;
   const bounds = consultationLine.getBoundingClientRect();
   if (!bounds.width) return;
   const width = consultationLine.clientWidth;
@@ -41,7 +42,7 @@ function sizeConsultationLine() {
 
 function drawConsultationLine() {
   lineFrame = 0;
-  if (!lineVisible || !lineLength) return;
+  if (!desktopLines.matches || !lineVisible || !lineLength) return;
   const viewport = window.innerHeight;
   const top = consultationLine.getBoundingClientRect().top;
   const progress = reducedLineMotion.matches ? 1 : Math.max(0, Math.min(1,
@@ -71,6 +72,14 @@ if ('IntersectionObserver' in window) {
 }
 if ('ResizeObserver' in window) new ResizeObserver(sizeConsultationLine).observe(consultationContent);
 window.addEventListener('resize', sizeConsultationLine);
-window.addEventListener('scroll', queueConsultationLine, { passive: true });
+function syncConsultationLine() {
+  if (desktopLines.matches) {
+    window.addEventListener('scroll', queueConsultationLine, { passive: true });
+    sizeConsultationLine();
+  } else {
+    window.removeEventListener('scroll', queueConsultationLine);
+  }
+}
+desktopLines.addEventListener('change', syncConsultationLine);
 reducedLineMotion.addEventListener('change', queueConsultationLine);
-sizeConsultationLine();
+syncConsultationLine();

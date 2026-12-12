@@ -4,7 +4,7 @@ const { createHash } = require('node:crypto');
 
 const root = fs.realpathSync(path.resolve(__dirname, '..'));
 const origin = 'https://www.handybiz.pl';
-const publicDocs = ['robots.txt', 'sitemap.xml', 'llms.txt', 'og-image.png'];
+const publicDocs = ['robots.txt', 'sitemap.xml', 'llms.txt', 'og-image.png', 'handybiz-mark-cut.png', 'assets/fonts/OFL.txt'];
 const media = /\.(?:png|jpe?g|webp|svg|mp4|woff2?)$/i;
 const inquiryPages = ['index.html', 'kontakt.html', 'bezplatna-konsultacja.html'];
 const submissionUrl = 'https://api.web3forms.com/submit';
@@ -121,14 +121,50 @@ function publicFiles() {
   return files;
 }
 
+function versionedName(file, bytes) {
+  const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+  return file.slice(0, -path.extname(file).length) + '.' + digest + path.extname(file);
+}
+
+// Keep the machine-readable answers in sync with the published, visible FAQ.
+function withQuestions(html) {
+  const faq = html.match(/<section\b[^>]*\bid="faq"[^>]*>([^]*?)<\/section>/)?.[1];
+  if (!faq) return html;
+  const plain = text => text.replace(/<\/p>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const questions = Array.from(faq.matchAll(/<details\b[^>]*>\s*<summary>([^]*?)<\/summary>([^]*?)<\/details>/g),
+    ([, title, answer]) => ({
+      '@type': 'Question', name: plain(title),
+      acceptedAnswer: { '@type': 'Answer', text: plain(answer) }
+    }));
+  if (!questions.length || questions.length !== (faq.match(/<details\b/g) || []).length ||
+      questions.some(q => !q.name || !q.acceptedAnswer.text)) throw new Error('Review FAQ markup');
+  return html.replace(/(<script type="application\/ld\+json">)([^]*?)(<\/script>)/, (_, open, data, close) => {
+    const schema = JSON.parse(data);
+    const page = schema['@graph'].find(node => node['@id'].endsWith('#webpage'));
+    page.hasPart = questions;
+    return open + JSON.stringify(schema).replaceAll('<', '\\u003c') + close;
+  });
+}
+
 function buildSite() {
   const files = publicFiles();
   const versions = new Map();
+  const styles = new Map();
+  // Hash assets first so a font or image change also invalidates the stylesheet.
   for (const file of files) {
-    if (!/\.(?:css|js)$/.test(file)) continue;
-    const bytes = fs.readFileSync(path.join(root, file));
-    const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
-    versions.set(file, file.replace(/\.(css|js)$/, '.' + digest + '.$1'));
+    const versionedMedia = media.test(file) && /^(?:assets\/(?:fonts|agents|responsive|partners)\/|handybiz-hand-white\.)/.test(file);
+    if (versionedMedia || file.endsWith('.js')) {
+      versions.set(file, versionedName(file, fs.readFileSync(path.join(root, file))));
+    }
+  }
+  for (const file of files) {
+    if (!file.endsWith('.css')) continue;
+    const css = fs.readFileSync(path.join(root, file), 'utf8').replace(
+      /url\(\s*(['"]?)([\w./-]+)\1\s*\)/g,
+      (match, quote, src) => versions.has(src) ? 'url(' + versions.get(src) + ')' : match
+    );
+    styles.set(file, css);
+    versions.set(file, versionedName(file, css));
   }
   const output = path.join(root, 'dist');
   if (fs.existsSync(output)) {
@@ -139,11 +175,15 @@ function buildSite() {
     const target = path.join(output, versions.get(name) || name);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     const source = path.join(root, name);
-    if (name.endsWith('.html')) {
-      const html = fs.readFileSync(source, 'utf8').replace(
-        /\b(src|href)="([\w-]+\.(?:css|js))(?:\?[^"]*)?"/g,
-        (_, attr, file) => `${attr}="${versions.get(file)}"`
-      );
+    if (styles.has(name)) {
+      fs.writeFileSync(target, styles.get(name));
+    } else if (name.endsWith('.html')) {
+      const html = withQuestions(fs.readFileSync(source, 'utf8'))
+        .replace(/href="index\.html(?=[#"])/g, 'href="/')
+        .replace(/\b(src|href|poster)="([\w./-]+)(?:\?[^"]*)?"/g,
+          (match, attr, src) => versions.has(src) ? attr + '="' + versions.get(src) + '"' : match)
+        .replace(/\bsrcset="([^"]+)"/g, (_, list) =>
+          'srcset="' + list.replace(/[\w./-]+(?=\s+\d+[wx])/g, src => versions.get(src) || src) + '"');
       fs.writeFileSync(target, html);
     } else {
       fs.copyFileSync(source, target);
@@ -153,5 +193,5 @@ function buildSite() {
   return output;
 }
 
-module.exports = { buildSite, publicFiles, privateContent, checkRecipient };
+module.exports = { buildSite, publicFiles, privateContent, checkRecipient, withQuestions };
 if (require.main === module) buildSite();

@@ -41,9 +41,8 @@
   <meta name="twitter:image:alt" content="HANDYBIZ — partner w rozwoju Twojej firmy">
 
   <!-- ── FONTS ── -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/inter-v21-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-v21-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="site-offer-menu.css">
@@ -186,7 +185,7 @@
   <nav id="navbar">
     <a href="#" class="nav-logo">
       <span class="nav-logo-icon" aria-hidden="true">
-        <img class="nav-logo-mark" src="handybiz-mark-cut.png" alt="" width="39" height="39" decoding="async">
+        <img class="nav-logo-mark" src="assets/responsive/mark-144.webp" alt="" width="39" height="39" decoding="async">
       </span>
       <span class="nav-logo-text">
         <span class="logo-handy">HANDY</span><span class="logo-biz">BIZ</span>
@@ -243,6 +242,7 @@
     <a href="kontakt.html">Kontakt</a>
   </div>
 
+  <main>
   <!-- ══ HERO ══ -->
   <section class="hero">
     <canvas id="hero-shader-bg" aria-hidden="true"></canvas>
@@ -266,7 +266,7 @@
         <div class="hero-partners-viewport">
           <div class="hero-partners-track">
             <ul class="hero-partners-list">
-              <li><a class="hero-partner hero-partner--light-logo hero-partner--kabi" href="https://kabichemie.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/kabi-light.png" alt="KABI CHEMIE" width="456" height="90"></a></li>
+              <li><a class="hero-partner hero-partner--light-logo hero-partner--kabi" href="https://kabichemie.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/responsive/kabi-light.webp" alt="KABI CHEMIE" width="456" height="90"></a></li>
               <li><a class="hero-partner hero-partner--light-logo" href="https://www.weldcut.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/weldcut-white.svg" alt="Weldcut" width="1200" height="370"></a></li>
               <li><a class="hero-partner" href="https://cabrionaslub.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/cabrio-na-slub.svg" alt="Cabrio na ślub" width="1200" height="344"></a></li>
               <li><a class="hero-partner hero-partner--light-logo" href="https://ostreostrze.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/ostre-ostrze.svg" alt="Ostre Ostrze" width="320" height="254"></a></li>
@@ -274,7 +274,7 @@
               <li><a class="hero-partner" href="https://www.bajeczneurwisy.pl/" target="_blank" rel="noopener noreferrer"><img src="assets/partners/bajeczne-urwisy.png" alt="Bajeczne Urwisy" width="323" height="151"></a></li>
             </ul>
             <ul class="hero-partners-list" aria-hidden="true">
-              <li><a class="hero-partner hero-partner--light-logo hero-partner--kabi" href="https://kabichemie.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/kabi-light.png" alt="" width="456" height="90"></a></li>
+              <li><a class="hero-partner hero-partner--light-logo hero-partner--kabi" href="https://kabichemie.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/responsive/kabi-light.webp" alt="" width="456" height="90"></a></li>
               <li><a class="hero-partner hero-partner--light-logo" href="https://www.weldcut.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/weldcut-white.svg" alt="" width="1200" height="370"></a></li>
               <li><a class="hero-partner" href="https://cabrionaslub.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/cabrio-na-slub.svg" alt="" width="1200" height="344"></a></li>
               <li><a class="hero-partner hero-partner--light-logo" href="https://ostreostrze.pl/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/partners/ostre-ostrze.svg" alt="" width="320" height="254"></a></li>
@@ -399,7 +399,7 @@
           <div class="service-slider">
             <div class="service-track" id="service-track">
               <article class="agent-profile" aria-labelledby="agent-1-name">
-                <img class="agent-profile-image" src="assets/agents/tomasz-bezpieczenstwo-v3.webp" alt="Jan, agent bezpieczeństwa" width="1024" height="1536" loading="lazy" decoding="async">
+                <img class="agent-profile-image" src="assets/agents/tomasz-bezpieczenstwo-v3.webp" srcset="assets/responsive/tomasz-bezpieczenstwo-v3-384.webp 384w, assets/responsive/tomasz-bezpieczenstwo-v3-648.webp 648w, assets/agents/tomasz-bezpieczenstwo-v3.webp 1024w" sizes="(max-width: 640px) 76vw, (max-width: 1100px) 42vw, 460px" fetchpriority="low" alt="Jan, agent bezpieczeństwa" width="1024" height="1536" loading="lazy" decoding="async">
                 <div class="agent-profile-copy">
                   <p class="agent-profile-role">Jan</p>
                   <h3 id="agent-1-name">Agent bezpieczeństwa</h3>
@@ -415,7 +415,7 @@
               </article>
 
               <article class="agent-profile" aria-labelledby="agent-2-name">
-                <img class="agent-profile-image" src="assets/agents/magda-trendy-v5.webp" alt="Magda, agentka analizy trendów" width="1024" height="1536" loading="lazy" decoding="async">
+                <img class="agent-profile-image" src="assets/agents/magda-trendy-v5.webp" srcset="assets/responsive/magda-trendy-v5-384.webp 384w, assets/responsive/magda-trendy-v5-648.webp 648w, assets/agents/magda-trendy-v5.webp 1024w" sizes="(max-width: 640px) 76vw, (max-width: 1100px) 42vw, 460px" fetchpriority="low" alt="Magda, agentka analizy trendów" width="1024" height="1536" loading="lazy" decoding="async">
                 <div class="agent-profile-copy">
                   <p class="agent-profile-role">Magda</p>
                   <h3 id="agent-2-name">Agentka analizy trendów</h3>
@@ -431,7 +431,7 @@
               </article>
 
               <article class="agent-profile" aria-labelledby="agent-3-name">
-                <img class="agent-profile-image" src="assets/agents/tomasz-agent-telefoniczny.webp" alt="Tomasz, agent telefoniczny" width="1024" height="1536" loading="lazy" decoding="async">
+                <img class="agent-profile-image" src="assets/agents/tomasz-agent-telefoniczny.webp" srcset="assets/responsive/tomasz-agent-telefoniczny-384.webp 384w, assets/responsive/tomasz-agent-telefoniczny-648.webp 648w, assets/agents/tomasz-agent-telefoniczny.webp 1024w" sizes="(max-width: 640px) 76vw, (max-width: 1100px) 42vw, 460px" fetchpriority="low" alt="Tomasz, agent telefoniczny" width="1024" height="1536" loading="lazy" decoding="async">
                 <div class="agent-profile-copy">
                   <p class="agent-profile-role">Tomasz</p>
                   <h3 id="agent-3-name">Agent telefoniczny</h3>
@@ -447,7 +447,7 @@
               </article>
 
               <article class="agent-profile" aria-labelledby="agent-4-name">
-                <img class="agent-profile-image" src="assets/agents/juliusz-social-media-v3.webp" alt="Juliusz, agent social media" width="1024" height="1536" loading="lazy" decoding="async">
+                <img class="agent-profile-image" src="assets/agents/juliusz-social-media-v3.webp" srcset="assets/responsive/juliusz-social-media-v3-384.webp 384w, assets/responsive/juliusz-social-media-v3-648.webp 648w, assets/agents/juliusz-social-media-v3.webp 1024w" sizes="(max-width: 640px) 76vw, (max-width: 1100px) 42vw, 460px" fetchpriority="low" alt="Juliusz, agent social media" width="1024" height="1536" loading="lazy" decoding="async">
                 <div class="agent-profile-copy">
                   <p class="agent-profile-role">Juliusz</p>
                   <h3 id="agent-4-name">Agent social media</h3>
@@ -463,7 +463,7 @@
               </article>
 
               <article class="agent-profile" aria-labelledby="agent-5-name">
-                <img class="agent-profile-image" src="assets/agents/ewa-mail-i-wiadomosci-v3.webp" alt="Ewa, wirtualna asystentka" width="1024" height="1536" loading="lazy" decoding="async">
+                <img class="agent-profile-image" src="assets/agents/ewa-mail-i-wiadomosci-v3.webp" srcset="assets/responsive/ewa-mail-i-wiadomosci-v3-384.webp 384w, assets/responsive/ewa-mail-i-wiadomosci-v3-648.webp 648w, assets/agents/ewa-mail-i-wiadomosci-v3.webp 1024w" sizes="(max-width: 640px) 76vw, (max-width: 1100px) 42vw, 460px" fetchpriority="low" alt="Ewa, wirtualna asystentka" width="1024" height="1536" loading="lazy" decoding="async">
                 <div class="agent-profile-copy">
                   <p class="agent-profile-role">Ewa</p>
                   <h3 id="agent-5-name">Wirtualna asystentka</h3>
@@ -479,7 +479,7 @@
               </article>
 
               <article class="agent-profile" aria-labelledby="agent-custom-name">
-                <img class="agent-profile-image" src="assets/agents/twoj-agent-ai.webp" alt="Symboliczna postać przyszłego agenta AI ze znakiem zapytania" width="1024" height="1536" loading="lazy" decoding="async">
+                <img class="agent-profile-image" src="assets/agents/twoj-agent-ai.webp" srcset="assets/responsive/twoj-agent-ai-384.webp 384w, assets/responsive/twoj-agent-ai-648.webp 648w, assets/agents/twoj-agent-ai.webp 1024w" sizes="(max-width: 640px) 76vw, (max-width: 1100px) 42vw, 460px" fetchpriority="low" alt="Symboliczna postać przyszłego agenta AI ze znakiem zapytania" width="1024" height="1536" loading="lazy" decoding="async">
                 <div class="agent-profile-copy">
                   <p class="agent-profile-role">Dla Twojej firmy</p>
                   <h3 id="agent-custom-name">Własny agent</h3>
@@ -577,7 +577,7 @@
 
       <div class="steps">
         <div class="step reveal d1">
-          <div class="step-num" data-step-label="01" aria-label="Krok 01: konsultacja">
+          <div class="step-num" role="img" data-step-label="01" aria-label="Krok 01: konsultacja">
             <svg class="step-icon icon-consult" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 8.5h7.5" />
               <path d="M7 12h5" />
@@ -591,7 +591,7 @@
           </div>
         </div>
         <div class="step reveal d2">
-          <div class="step-num" data-step-label="02" aria-label="Krok 02: diagnoza">
+          <div class="step-num" role="img" data-step-label="02" aria-label="Krok 02: diagnoza">
             <svg class="step-icon icon-diagnosis" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="10.5" cy="10.5" r="5.5" />
               <path d="m15 15 4.5 4.5" />
@@ -605,7 +605,7 @@
           </div>
         </div>
         <div class="step reveal d3">
-          <div class="step-num" data-step-label="03" aria-label="Krok 03: strategia i wycena">
+          <div class="step-num" role="img" data-step-label="03" aria-label="Krok 03: strategia i wycena">
             <svg class="step-icon icon-chart" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 18.5V5.5" />
               <path d="M5 18.5h14" />
@@ -620,7 +620,7 @@
           </div>
         </div>
         <div class="step reveal d4">
-          <div class="step-num" data-step-label="04" aria-label="Krok 04: wdrożenie">
+          <div class="step-num" role="img" data-step-label="04" aria-label="Krok 04: wdrożenie">
             <svg class="step-icon icon-click" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 4.5 18 10l-5.1 1.7L10.9 17 6 4.5Z" />
               <path d="M13.1 11.7 18 16.6" />
@@ -757,7 +757,7 @@
         <div class="contact-left">
           <div class="label">Kontakt</div>
           <div class="divider"></div>
-          <h2 class="title">Porozmawiajmy<br>o Twojej firmie</h2>
+          <h2 class="title">Porozmawiajmy <br>o Twojej firmie</h2>
           <p class="sub">
             Powiedz nam, czego potrzebujesz. Porozmawiamy o agencie AI, automatyzacji lub innym rozwiązaniu dla Twojej firmy i wspólnie ustalimy, od czego zacząć.
           </p>
@@ -845,13 +845,14 @@
     </div>
   </section>
 
+  </main>
   <!-- ══ FOOTER ══ -->
   <footer class="site-footer" id="stopka">
   <div class="site-footer__inner">
     <div class="site-footer__main">
       <div class="site-footer__identity">
         <a class="site-footer__brand" href="index.html" aria-label="HANDYBIZ, strona główna">
-          <span class="site-footer__mark" aria-hidden="true"><img src="handybiz-mark-cut.png" alt="" width="39" height="39" loading="lazy" decoding="async"></span>
+          <span class="site-footer__mark" aria-hidden="true"><img src="assets/responsive/mark-144.webp" alt="" width="39" height="39" loading="lazy" decoding="async"></span>
           <span class="site-footer__wordmark">HANDY<span class="site-footer__brand-accent">BIZ</span></span>
         </a>
         <p class="site-footer__tagline">Agenci AI, automatyzacje i cyfrowe rozwiązania dopasowane do Twojej firmy.</p>
@@ -907,13 +908,13 @@
 
 </div><!-- /.wrapper -->
 
-<script src="site-offer-menu.js?v=cost-link"></script>
-<script src="inquiry-draft.js"></script>
-<script src="inquiry-email-domains.js"></script>
-<script src="inquiry-submit.js?v=direct"></script>
-<script src="handybiz-background.js"></script>
-<script src="site-translations.js"></script>
-<script src="home.js?v=shared-i18n"></script>
+<script defer src="site-offer-menu.js?v=cost-link"></script>
+<script defer src="inquiry-draft.js"></script>
+<script defer src="inquiry-email-domains.js"></script>
+<script defer src="inquiry-submit.js?v=direct"></script>
+<script defer src="handybiz-background.js"></script>
+<script defer src="site-translations.js"></script>
+<script defer src="home.js?v=shared-i18n"></script>
 
 </body>
 </html>

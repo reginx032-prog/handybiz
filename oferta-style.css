@@ -676,23 +676,7 @@ footer {
   .scroll-in { opacity: 1; transform: none; transition: none; }
 }
 @media (max-width: 960px) {
-  .ai-scroll-line {
-    width: 118vw;
-    opacity: 0.56;
-    transform: translate3d(-18vw, 0, 0);
-  }
-}
-@media (max-width: 540px) {
-  .ai-scroll-line {
-    width: 154vw;
-    opacity: 0.4;
-    transform: translate3d(-38vw, 0, 0);
-  }
-}
-@media (max-width: 960px) {
-  .consultation-scroll-path {
-    stroke-width: 4px;
-  }
+  .ai-scroll-line, .consultation-scroll-line { display: none; }
   .consultation-hero {
     grid-template-columns: 1fr;
     min-height: auto;

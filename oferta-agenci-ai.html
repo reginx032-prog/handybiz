@@ -9,9 +9,8 @@
   <link rel="canonical" href="https://www.handybiz.pl/oferta-agenci-ai.html">
   <link rel="alternate" type="text/plain" href="https://www.handybiz.pl/llms.txt" title="HANDYBIZ information for AI assistants">
   <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/inter-v21-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-v21-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site-nav-brand.css">
   <link rel="stylesheet" href="site-offer-menu.css">
   <link rel="stylesheet" href="site-scale.css">
@@ -99,7 +98,7 @@
 <body class="service-page theme-ai ai-service-page line-service-page ai-agents-offer">
 <div class="page">
   <nav>
-    <a href="index.html" class="nav-logo" aria-label="HANDYBIZ, strona główna"><span class="nav-logo-icon" aria-hidden="true"><img class="nav-logo-mark" src="handybiz-mark-cut.png" alt="" width="39" height="39" decoding="async"></span><span class="nav-logo-text">HANDY<span>BIZ</span></span></a>
+    <a href="index.html" class="nav-logo" aria-label="HANDYBIZ, strona główna"><span class="nav-logo-icon" aria-hidden="true"><img class="nav-logo-mark" src="assets/responsive/mark-144.webp" alt="" width="39" height="39" decoding="async"></span><span class="nav-logo-text">HANDY<span>BIZ</span></span></a>
     <ul class="nav-links">
       <li class="nav-item-offer"><a href="index.html#oferta" aria-expanded="false" aria-controls="offer-menu">Oferta <span class="nav-offer-caret" aria-hidden="true"></span></a><div class="offer-dropdown" id="offer-menu" role="region" aria-label="Dostępne usługi" inert>
           <div class="offer-menu-content">
@@ -165,17 +164,17 @@
     </div>
     <section class="agents-section agents-intro" aria-labelledby="agents-intro-title">
       <div class="agents-container agents-split">
-        <div><p class="agents-eyebrow">TWÓJ ZESPÓŁ ZYSKUJE CZAS</p><h2 id="agents-intro-title">Ty znasz zadanie.<br>My tworzymy agenta.</h2></div>
+        <div><p class="agents-eyebrow">TWÓJ ZESPÓŁ ZYSKUJE CZAS</p><h2 id="agents-intro-title">Ty znasz zadanie. <br>My tworzymy agenta.</h2></div>
         <div class="agents-copy"><p>Wspólnie ustalamy, co agent ma robić, z jakiej wiedzy korzystać i kiedy przekazać sprawę człowiekowi.</p><p>Projektujemy rozwiązanie pod Twoją firmę i sposób pracy zespołu.</p></div>
       </div>
     </section>
     <section class="agents-section agents-custom" id="agent-wlasny" aria-labelledby="agents-custom-title">
       <div class="agents-container">
         <div class="agents-custom__intro">
-          <div><p class="agents-eyebrow">TWÓJ AGENT AI NA WYŁĄCZNOŚĆ</p><h2 id="agents-custom-title">Twój proces.<br>Twój agent.</h2></div>
+          <div><p class="agents-eyebrow">TWÓJ AGENT AI NA WYŁĄCZNOŚĆ</p><h2 id="agents-custom-title">Twój proces. <br>Twój agent.</h2></div>
         </div>
         <div class="agents-custom__layout">
-          <div class="agents-custom__portrait"><img src="assets/agents/twoj-agent-ai.webp" alt="Symboliczna postać spersonalizowanego agenta AI" width="1024" height="1536" loading="lazy" decoding="async"></div>
+          <div class="agents-custom__portrait"><img src="assets/agents/twoj-agent-ai.webp" srcset="assets/responsive/twoj-agent-ai-384.webp 384w, assets/responsive/twoj-agent-ai-648.webp 648w, assets/agents/twoj-agent-ai.webp 1024w" sizes="(max-width: 640px) 76vw, 360px" fetchpriority="low" alt="Symboliczna postać spersonalizowanego agenta AI" width="1024" height="1536" loading="lazy" decoding="async"></div>
           <div class="agents-custom__content">
             <p class="agents-profile__role">DODATKOWE WSPARCIE DLA TWOJEGO ZESPOŁU</p>
             <h3>Po co Twojej firmie własny agent?</h3>
@@ -237,10 +236,10 @@
     </section>
     <section class="agents-section agents-directory" id="przyklady" aria-labelledby="agents-examples-title">
       <div class="agents-container">
-        <div class="agents-directory__heading"><div><p class="agents-eyebrow">POZNAJ NASZYCH AGENTÓW</p><h2 id="agents-examples-title">Różne zadania.<br>Jeden cel: więcej czasu dla Ciebie.</h2></div><p>Poznaj ich możliwości i zobacz przykłady zadań, które mogą wspierać w Twojej firmie.</p></div>
+        <div class="agents-directory__heading"><div><p class="agents-eyebrow">POZNAJ NASZYCH AGENTÓW</p><h2 id="agents-examples-title">Różne zadania. <br>Jeden cel: więcej czasu dla Ciebie.</h2></div><p>Poznaj ich możliwości i zobacz przykłady zadań, które mogą wspierać w Twojej firmie.</p></div>
         <div class="agents-directory__nav" role="navigation" aria-label="Przejdź do wybranego agenta"><a href="#agent-wlasny">Własny agent <span aria-hidden="true">↗</span></a><a href="#agent-jan">Bezpieczeństwo <span aria-hidden="true">↗</span></a><a href="#agent-magda">Trendy w branży <span aria-hidden="true">↗</span></a><a href="#agent-tomasz">Obsługa telefonów <span aria-hidden="true">↗</span></a><a href="#agent-juliusz">Media społecznościowe <span aria-hidden="true">↗</span></a><a href="#agent-ewa">Poczta i wiadomości <span aria-hidden="true">↗</span></a></div>
         <article class="agents-profile" id="agent-jan" aria-labelledby="agent-jan-name">
-          <div class="agents-profile__portrait"><img src="assets/agents/tomasz-bezpieczenstwo-v3.webp" alt="Jan, agent bezpieczeństwa" width="1024" height="1536" loading="lazy" decoding="async"></div>
+          <div class="agents-profile__portrait"><img src="assets/agents/tomasz-bezpieczenstwo-v3.webp" srcset="assets/responsive/tomasz-bezpieczenstwo-v3-384.webp 384w, assets/responsive/tomasz-bezpieczenstwo-v3-648.webp 648w, assets/agents/tomasz-bezpieczenstwo-v3.webp 1024w" sizes="(max-width: 640px) 76vw, 360px" fetchpriority="low" alt="Jan, agent bezpieczeństwa" width="1024" height="1536" loading="lazy" decoding="async"></div>
           <div class="agents-profile__content">
             <p class="agents-profile__role">Jan</p>
             <h3 id="agent-jan-name">Agent bezpieczeństwa</h3>
@@ -259,7 +258,7 @@
             </div></div>
         </article>
         <article class="agents-profile" id="agent-magda" aria-labelledby="agent-magda-name">
-          <div class="agents-profile__portrait"><img src="assets/agents/magda-trendy-v5.webp" alt="Magda, agentka analizy trendów" width="1024" height="1536" loading="lazy" decoding="async"></div>
+          <div class="agents-profile__portrait"><img src="assets/agents/magda-trendy-v5.webp" srcset="assets/responsive/magda-trendy-v5-384.webp 384w, assets/responsive/magda-trendy-v5-648.webp 648w, assets/agents/magda-trendy-v5.webp 1024w" sizes="(max-width: 640px) 76vw, 360px" fetchpriority="low" alt="Magda, agentka analizy trendów" width="1024" height="1536" loading="lazy" decoding="async"></div>
           <div class="agents-profile__content">
             <p class="agents-profile__role">Magda</p>
             <h3 id="agent-magda-name">Agentka analizy trendów</h3>
@@ -278,7 +277,7 @@
             </div></div>
         </article>
         <article class="agents-profile" id="agent-tomasz" aria-labelledby="agent-tomasz-name">
-          <div class="agents-profile__portrait"><img src="assets/agents/tomasz-agent-telefoniczny.webp" alt="Tomasz, agent telefoniczny" width="1024" height="1536" loading="lazy" decoding="async"></div>
+          <div class="agents-profile__portrait"><img src="assets/agents/tomasz-agent-telefoniczny.webp" srcset="assets/responsive/tomasz-agent-telefoniczny-384.webp 384w, assets/responsive/tomasz-agent-telefoniczny-648.webp 648w, assets/agents/tomasz-agent-telefoniczny.webp 1024w" sizes="(max-width: 640px) 76vw, 360px" fetchpriority="low" alt="Tomasz, agent telefoniczny" width="1024" height="1536" loading="lazy" decoding="async"></div>
           <div class="agents-profile__content">
             <p class="agents-profile__role">Tomasz</p>
             <h3 id="agent-tomasz-name">Agent telefoniczny</h3>
@@ -297,7 +296,7 @@
             </div></div>
         </article>
         <article class="agents-profile" id="agent-juliusz" aria-labelledby="agent-juliusz-name">
-          <div class="agents-profile__portrait"><img src="assets/agents/juliusz-social-media-v3.webp" alt="Juliusz, agent social media" width="1024" height="1536" loading="lazy" decoding="async"></div>
+          <div class="agents-profile__portrait"><img src="assets/agents/juliusz-social-media-v3.webp" srcset="assets/responsive/juliusz-social-media-v3-384.webp 384w, assets/responsive/juliusz-social-media-v3-648.webp 648w, assets/agents/juliusz-social-media-v3.webp 1024w" sizes="(max-width: 640px) 76vw, 360px" fetchpriority="low" alt="Juliusz, agent social media" width="1024" height="1536" loading="lazy" decoding="async"></div>
           <div class="agents-profile__content">
             <p class="agents-profile__role">Juliusz</p>
             <h3 id="agent-juliusz-name">Agent social media</h3>
@@ -316,7 +315,7 @@
             </div></div>
         </article>
         <article class="agents-profile" id="agent-ewa" aria-labelledby="agent-ewa-name">
-          <div class="agents-profile__portrait"><img src="assets/agents/ewa-mail-i-wiadomosci-v3.webp" alt="Ewa, wirtualna asystentka" width="1024" height="1536" loading="lazy" decoding="async"></div>
+          <div class="agents-profile__portrait"><img src="assets/agents/ewa-mail-i-wiadomosci-v3.webp" srcset="assets/responsive/ewa-mail-i-wiadomosci-v3-384.webp 384w, assets/responsive/ewa-mail-i-wiadomosci-v3-648.webp 648w, assets/agents/ewa-mail-i-wiadomosci-v3.webp 1024w" sizes="(max-width: 640px) 76vw, 360px" fetchpriority="low" alt="Ewa, wirtualna asystentka" width="1024" height="1536" loading="lazy" decoding="async"></div>
           <div class="agents-profile__content">
             <p class="agents-profile__role">Ewa</p>
             <h3 id="agent-ewa-name">Wirtualna asystentka</h3>
@@ -338,7 +337,7 @@
     </section>
     <section class="agents-section agents-knowledge" id="zakres" aria-labelledby="agents-knowledge-title">
       <div class="agents-container agents-split">
-        <div><p class="agents-eyebrow">WIEDZA I ZASADY TWOJEJ FIRMY</p><h2 id="agents-knowledge-title">Agent, który zna<br>Twoją firmę.</h2></div>
+        <div><p class="agents-eyebrow">WIEDZA I ZASADY TWOJEJ FIRMY</p><h2 id="agents-knowledge-title">Agent, który zna <br>Twoją firmę.</h2></div>
         <div class="agents-copy"><p>Agent może korzystać z Twojej oferty, procedur, dokumentów i odpowiedzi na częste pytania. Jeśli nie masz gotowej bazy wiedzy, pomożemy Ci ją uporządkować.</p><p>Możemy też połączyć agenta z formularzem, CRM lub innymi narzędziami, których używasz.</p></div>
       </div>
     </section>
@@ -403,13 +402,13 @@
   </main>
   <div class="offer-ending">
     <div class="offer-ending__panel">
-      <section class="agents-section agents-cta" aria-labelledby="agents-cta-title"><div class="agents-container"><p class="agents-eyebrow">POROZMAWIAJMY</p><h2 id="agents-cta-title">Jakie zadanie przekażesz<br>swojemu agentowi?</h2><p>Opowiedz nam o swojej firmie. Sprawdzimy, jak możemy Ci pomóc.</p><a class="agents-button agents-button--primary" href="kontakt.html?agent=wlasny">Zapytaj o swojego agenta <span aria-hidden="true">↗</span></a></div></section>
+      <section class="agents-section agents-cta" aria-labelledby="agents-cta-title"><div class="agents-container"><p class="agents-eyebrow">POROZMAWIAJMY</p><h2 id="agents-cta-title">Jakie zadanie przekażesz <br>swojemu agentowi?</h2><p>Opowiedz nam o swojej firmie. Sprawdzimy, jak możemy Ci pomóc.</p><a class="agents-button agents-button--primary" href="kontakt.html?agent=wlasny">Zapytaj o swojego agenta <span aria-hidden="true">↗</span></a></div></section>
   <footer class="site-footer" id="stopka">
   <div class="site-footer__inner">
     <div class="site-footer__main">
       <div class="site-footer__identity">
         <a class="site-footer__brand" href="index.html" aria-label="HANDYBIZ, strona główna">
-          <span class="site-footer__mark" aria-hidden="true"><img src="handybiz-mark-cut.png" alt="" width="39" height="39" loading="lazy" decoding="async"></span>
+          <span class="site-footer__mark" aria-hidden="true"><img src="assets/responsive/mark-144.webp" alt="" width="39" height="39" loading="lazy" decoding="async"></span>
           <span class="site-footer__wordmark">HANDY<span class="site-footer__brand-accent">BIZ</span></span>
         </a>
         <p class="site-footer__tagline">Agenci AI, automatyzacje i cyfrowe rozwiązania dopasowane do Twojej firmy.</p>
@@ -465,9 +464,9 @@
     </div>
   </div>
 </div>
-<script src="site-offer-menu.js?v=cost-link"></script>
-<script src="site-video.js"></script>
-<script src="oferta-menu.js?v=original-wave"></script>
-<script src="agenci-ai.js?v=original-wave"></script>
+<script defer src="site-offer-menu.js?v=cost-link"></script>
+<script defer src="site-video.js"></script>
+<script defer src="oferta-menu.js?v=original-wave"></script>
+<script defer src="agenci-ai.js?v=original-wave"></script>
 </body>
 </html>

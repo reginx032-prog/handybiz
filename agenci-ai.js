@@ -8,6 +8,7 @@ if (curve) {
   const lastControl = new DOMPoint(...coordinates.slice(-4, -2).map(Number));
 
   function alignFaqArrow() {
+    if (!desktopLines.matches) return;
     const matrix = curve.getScreenCTM();
     if (!matrix || !curve.ownerSVGElement.getBoundingClientRect().width) return;
     const rect = heading.getBoundingClientRect();

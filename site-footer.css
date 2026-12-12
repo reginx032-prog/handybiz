@@ -182,11 +182,11 @@ footer.site-footer {
   .site-footer__mark { width: 44px; height: 44px; flex-basis: 44px; }
   .site-footer__mark img { width: 35px; height: 35px; }
   .site-footer .site-footer__tagline { max-width: 100%; margin-top: 12px; font-size: 13px; }
-  .site-footer .site-footer__email { margin-top: 12px; font-size: 13px; }
+  .site-footer .site-footer__email { font-size: 13px; padding-block: 9px; margin-block: 7px -5px; }
   .site-footer__socials { margin-top: 12px; }
   .site-footer .site-footer__nav { display: none; }
   .site-footer__bottom { gap: 8px 18px; margin-top: 28px; padding-top: 16px; }
-  .site-footer .site-footer__bottom a { padding-block: 4px; }
+  .site-footer .site-footer__bottom a { padding-block: 10px; margin-block: -6px; min-height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-footer a { transition: none; }

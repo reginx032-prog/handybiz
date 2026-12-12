@@ -7,7 +7,7 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.web3forms.com/submit; form-action https://api.web3forms.com/submit; frame-src 'none'; worker-src 'none'; manifest-src 'self'; script-src-attr 'none'" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.web3forms.com/submit; form-action https://api.web3forms.com/submit; frame-src 'none'; worker-src 'none'; manifest-src 'self'; script-src-attr 'none'; require-trusted-types-for 'script'; trusted-types 'none'" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
@@ -17,17 +17,24 @@
       ]
     },
     {
-      "source": "/([a-zA-Z0-9_-]+\\.[a-f0-9]{12}\\.(?:css|js))",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
-    },
-    {
-      "source": "/(.*\\.(?:png|jpe?g|webp|svg|mp4|woff2?))",
+      "source": "/((?:[\\w-]+/)*[\\w-]+\\.(?:png|jpe?g|webp|svg|mp4|woff2?))",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=300" },
         { "key": "Vercel-CDN-Cache-Control", "value": "public, max-age=86400" }
       ]
+    },
+    {
+      "source": "/((?:assets/[a-zA-Z0-9_-]+/)?[a-zA-Z0-9_-]+\\.[a-f0-9]{12}\\.(?:css|js|woff2|webp|svg|png))",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }

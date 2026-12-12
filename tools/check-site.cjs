@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const { randomUUID } = require('node:crypto');
-const { publicFiles, privateContent, checkRecipient } = require('./build-site.cjs');
+const { publicFiles, privateContent, checkRecipient, withQuestions } = require('./build-site.cjs');
 const { companyProfiles, profileForStaff, processes, billPlan, scaleInvoice, compareAgent, estimateCost, readCostNumber } = require('../kalkulator.js');
 
 const root = path.join(__dirname, '..');
@@ -287,4 +287,45 @@ test('Zmiana identyfikatora lub dodatkowy klucz zatrzymuje publikację', () => {
   assert.throws(() => checkRecipient(name, duplicate), /recipient/);
   const text = checkRecipient(name, page + other);
   assert.ok(privateContent.some(pattern => pattern.test(text)));
+});
+
+test('Strony mają jeden główny obszar, lokalne fonty i opisane ikony kroków', () => {
+  for (const page of fs.readdirSync(root).filter(name => name.endsWith('.html'))) {
+    const html = read(page);
+    assert.equal((html.match(/<main\b/g) || []).length, 1, page);
+    assert.equal((html.match(/<\/main>/g) || []).length, 1, page);
+    assert.ok(!html.includes('fonts.googleapis.com'), page);
+    assert.equal((html.match(/as="font" type="font\/woff2" crossorigin/g) || []).length, 2, page);
+    assert.ok(!/<h2\b[^>]*>[^<]*\S<br>\S/.test(html), page);
+  }
+  assert.equal((read('index.html').match(/class="step-num" role="img"/g) || []).length, 4);
+});
+
+test('Odpowiedzi w danych strukturalnych wynikają z widocznych pytań', () => {
+  for (const file of fs.readdirSync(root).filter(name => name.endsWith('.html'))) {
+    const html = read(file);
+    const faq = html.match(/<section\b[^>]*\bid="faq"[^>]*>([^]*?)<\/section>/)?.[1];
+    if (!faq) continue;
+    const graph = JSON.parse(withQuestions(html).match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1])['@graph'];
+    const questions = graph.find(node => node['@id'].endsWith('#webpage')).hasPart;
+    const titles = Array.from(faq.matchAll(/<summary>([^<]+)<\/summary>/g), m => m[1].trim());
+    assert.deepEqual(questions.map(q => q.name), titles, file);
+    assert.ok(questions.every(q => q.acceptedAnswer.text && !q.acceptedAnswer.text.includes('<')), file);
+  }
+});
+
+test('Reguły publikacji przekierowują duplikat strony i rozróżniają wersje plików', () => {
+  const { headers, redirects } = require('../vercel.json');
+  assert.deepEqual(redirects.find(rule => rule.source === '/index.html'),
+    { source: '/index.html', destination: '/', permanent: true });
+  const matches = url => headers.filter(rule => new RegExp('^' + rule.source + '$').test(url))
+    .flatMap(rule => rule.headers).filter(header => header.key === 'Cache-Control');
+  for (const file of ['home.012345abcdef.css', 'assets/fonts/inter.012345abcdef.woff2',
+    'assets/responsive/mark-144.012345abcdef.webp']) {
+    const policy = matches('/' + file);
+    assert.equal(policy.length, 1);
+    assert.match(policy[0].value, /immutable/);
+  }
+  assert.equal(matches('/').length, 0);
+  assert.doesNotMatch(matches('/og-image.png')[0].value, /immutable/);
 });

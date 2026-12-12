@@ -1,5 +1,5 @@
 /* HERO WEBGL SHADER BACKGROUND */
-document.querySelectorAll('#hero-shader-bg, [data-handybiz-background]').forEach(function (canvas) {
+function initHeroBackground(canvas) {
   if (!canvas) return;
 
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -14,7 +14,7 @@ document.querySelectorAll('#hero-shader-bg, [data-handybiz-background]').forEach
     depth: false,
     stencil: false,
     preserveDrawingBuffer: false,
-    powerPreference: 'high-performance',
+    powerPreference: 'default',
   });
 
   if (!gl) {
@@ -120,14 +120,10 @@ document.querySelectorAll('#hero-shader-bg, [data-handybiz-background]').forEach
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      console.warn('Hero shader compile failed:', gl.getShaderInfoLog(shader));
-      gl.deleteShader(shader);
-      return null;
-    }
     return shader;
   }
 
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
   const vs = makeShader(gl.VERTEX_SHADER, vertexShader);
   const fs = makeShader(gl.FRAGMENT_SHADER, fragmentShader);
   if (!vs || !fs) {
@@ -139,6 +135,20 @@ document.querySelectorAll('#hero-shader-bg, [data-handybiz-background]').forEach
   gl.attachShader(program, vs);
   gl.attachShader(program, fs);
   gl.linkProgram(program);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  function waitForProgram() {
+    if (gl.isContextLost()) return;
+    if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+      requestAnimationFrame(waitForProgram);
+      return;
+    }
+    renderHero(canvas, gl, program);
+  }
+  requestAnimationFrame(waitForProgram);
+}
+
+function renderHero(canvas, gl, program) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     console.warn('Hero shader link failed:', gl.getProgramInfoLog(program));
     canvas.style.display = 'none';
@@ -233,4 +243,11 @@ document.querySelectorAll('#hero-shader-bg, [data-handybiz-background]').forEach
 
   resize();
   start();
+}
+
+// Give the page and its text a chance to paint before starting the background.
+requestAnimationFrame(() => {
+  const start = () => document.querySelectorAll('#hero-shader-bg, [data-handybiz-background]').forEach(initHeroBackground);
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 500 });
+  else requestAnimationFrame(start);
 });

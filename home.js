@@ -446,6 +446,7 @@ function normalizeText(value) {
 
 function setLanguage(lang) {
   const nextLang = lang === 'en' ? 'en' : 'pl';
+  if (document.documentElement.lang === nextLang) return;
   document.documentElement.lang = nextLang;
   document.title = pageMeta[nextLang].title;
   metaDescription?.setAttribute('content', pageMeta[nextLang].description);
@@ -454,9 +455,10 @@ function setLanguage(lang) {
     if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
     const original = originalTextNodes.get(node);
     const key = normalizeText(original);
-    node.nodeValue = nextLang === 'en' && translations[key]
+    const translated = nextLang === 'en' && translations[key]
       ? preserveWhitespace(original, translations[key])
       : original;
+    if (node.nodeValue !== translated) node.nodeValue = translated;
   });
 
   Object.entries(attributeTranslations).forEach(([attr, values]) => {
@@ -464,7 +466,8 @@ function setLanguage(lang) {
       const originalKey = `original${attr.replace(/(^|-)([a-z])/g, (_, __, letter) => letter.toUpperCase())}`;
       if (!element.dataset[originalKey]) element.dataset[originalKey] = element.getAttribute(attr);
       const original = element.dataset[originalKey];
-      element.setAttribute(attr, nextLang === 'en' && values[original] ? values[original] : original);
+      const translated = nextLang === 'en' && values[original] ? values[original] : original;
+      if (element.getAttribute(attr) !== translated) element.setAttribute(attr, translated);
     });
   });
 
@@ -493,6 +496,22 @@ if ('IntersectionObserver' in window) {
     });
   }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
   revealEls.forEach(el => revObs.observe(el));
+  const rows = document.querySelectorAll('.benefits-mobile-services li');
+  const rowObserver = new IntersectionObserver(entries => {
+    let order = 0;
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      rowObserver.unobserve(target);
+      if (reducedMotion.matches) continue;
+      target.style.setProperty('--row-delay', order++ * 100 + 'ms');
+      target.classList.add('entering');
+      target.addEventListener('animationend', () => {
+        target.classList.remove('entering');
+        target.style.removeProperty('--row-delay');
+      }, { once: true });
+    }
+  });
+  rows.forEach(row => rowObserver.observe(row));
 } else {
   revealEls.forEach(el => el.classList.add('in'));
 }

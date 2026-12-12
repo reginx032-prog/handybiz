@@ -12,9 +12,8 @@
   <link rel="alternate" type="text/plain" href="https://www.handybiz.pl/llms.txt" title="HANDYBIZ information for AI assistants">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/inter-v21-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-v21-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="HANDYBIZ">
   <meta property="og:title" content="Blog HANDYBIZ - biznes, sprzedaż, marketing i technologia">
@@ -440,7 +439,7 @@
 </head>
 <body class="standalone-nav-page blog-page">
   <nav aria-label="Główna nawigacja">
-    <a href="index.html" class="nav-logo" aria-label="HANDYBIZ, strona główna"><span class="nav-logo-icon" aria-hidden="true"><img class="nav-logo-mark" src="handybiz-mark-cut.png" alt="" width="39" height="39" decoding="async"></span><span class="nav-logo-text">HANDY<span>BIZ</span></span></a>
+    <a href="index.html" class="nav-logo" aria-label="HANDYBIZ, strona główna"><span class="nav-logo-icon" aria-hidden="true"><img class="nav-logo-mark" src="assets/responsive/mark-144.webp" alt="" width="39" height="39" decoding="async"></span><span class="nav-logo-text">HANDY<span>BIZ</span></span></a>
     <ul class="nav-links">
       <li class="nav-item-offer"><a href="index.html#oferta" aria-expanded="false" aria-controls="offer-menu">Oferta <span class="nav-offer-caret" aria-hidden="true"></span></a>
         <div class="offer-dropdown" id="offer-menu" role="region" aria-label="Dostępne usługi" inert>
@@ -1392,7 +1391,7 @@
     <div class="site-footer__main">
       <div class="site-footer__identity">
         <a class="site-footer__brand" href="index.html" aria-label="HANDYBIZ, strona główna">
-          <span class="site-footer__mark" aria-hidden="true"><img src="handybiz-mark-cut.png" alt="" width="39" height="39" loading="lazy" decoding="async"></span>
+          <span class="site-footer__mark" aria-hidden="true"><img src="assets/responsive/mark-144.webp" alt="" width="39" height="39" loading="lazy" decoding="async"></span>
           <span class="site-footer__wordmark">HANDY<span class="site-footer__brand-accent">BIZ</span></span>
         </a>
         <p class="site-footer__tagline">Agenci AI, automatyzacje i cyfrowe rozwiązania dopasowane do Twojej firmy.</p>
@@ -1445,8 +1444,8 @@
     </div>
   </div>
 </footer>
-  <script src="site-offer-menu.js?v=cost-link"></script>
-<script src="oferta-menu.js?v=20261126-menu"></script>
-<script src="blog.js"></script>
+  <script defer src="site-offer-menu.js?v=cost-link"></script>
+<script defer src="oferta-menu.js?v=20261126-menu"></script>
+<script defer src="blog.js"></script>
 </body>
 </html>

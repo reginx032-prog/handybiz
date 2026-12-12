@@ -15,12 +15,14 @@ function closeMob() {
 const mobileNav = document.getElementById('mob-nav');
 let navScrollTicking = false;
 let lastScrollY = window.scrollY;
+pageNav?.classList.toggle('has-scrolled', lastScrollY > 24);
 
 window.addEventListener('scroll', () => {
   if (!pageNav || navScrollTicking) return;
   navScrollTicking = true;
   requestAnimationFrame(() => {
     const currentScrollY = window.scrollY;
+    pageNav.classList.toggle('has-scrolled', currentScrollY > 24);
     const navInteractionOpen =
       document.body.classList.contains('offer-preview-open') ||
       (mobileNav && mobileNav.classList.contains('open'));
@@ -49,6 +51,8 @@ if ('IntersectionObserver' in window) {
   scrollItems.forEach(item => item.classList.add('is-visible'));
 }
 
+// Keep the decorative paths dormant on phones, including after rotating the screen.
+const desktopLines = window.matchMedia('(min-width: 961px)');
 const aiScrollLine = document.querySelector('.ai-scroll-line');
 const aiScrollPath = aiScrollLine ? aiScrollLine.querySelector('.ai-scroll-path') : null;
 const aiFaqSection = document.getElementById('faq') || document.querySelector('[data-scroll-line-target]');
@@ -70,6 +74,7 @@ if (aiScrollLine && aiScrollPath && aiFaqSection && !aiScrollLine.classList.cont
   let lastProgress = -1;
 
   function measureLine() {
+    if (!desktopLines.matches) return;
     const mainTop = aiScrollLine.parentElement.getBoundingClientRect().top + window.scrollY;
     const faqTop = aiFaqSection.getBoundingClientRect().top + window.scrollY;
     const scale = aiScrollLine.currentCSSZoom || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-ui-scale')) || 1;
@@ -80,7 +85,7 @@ if (aiScrollLine && aiScrollPath && aiFaqSection && !aiScrollLine.classList.cont
   }
 
   function queueDraw() {
-    if (!frame) frame = requestAnimationFrame(drawLine);
+    if (desktopLines.matches && !frame) frame = requestAnimationFrame(drawLine);
   }
 
   function drawLine() {
@@ -99,7 +104,6 @@ if (aiScrollLine && aiScrollPath && aiFaqSection && !aiScrollLine.classList.cont
     if (markerEnd) aiScrollPath.setAttribute('marker-end', progress > .9 ? markerEnd : 'none');
   }
 
-  measureLine();
   if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(measureLine);
     observer.observe(aiScrollLine.parentElement);
@@ -108,6 +112,17 @@ if (aiScrollLine && aiScrollPath && aiFaqSection && !aiScrollLine.classList.cont
     if (hero) observer.observe(hero);
   }
   window.addEventListener('load', measureLine, { once: true });
-  window.addEventListener('scroll', queueDraw, { passive: true });
+  function syncScrollLine() {
+    if (desktopLines.matches) {
+      window.addEventListener('scroll', queueDraw, { passive: true });
+      measureLine();
+    } else {
+      window.removeEventListener('scroll', queueDraw);
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  }
+  desktopLines.addEventListener('change', syncScrollLine);
+  syncScrollLine();
   window.addEventListener('resize', measureLine);
 }
