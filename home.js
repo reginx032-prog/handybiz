@@ -254,6 +254,19 @@ const compactBenefits = window.matchMedia('(max-width: 1100px), (prefers-reduced
   if (!dialog?.showModal) return;
 
   const launch = document.querySelector('.hero-talk');
+  const video = dialog.querySelector('.talk-video');
+  function syncTalkVideo() {
+    if (!dialog.open || document.hidden || reducedMotion.matches) {
+      video.pause();
+      return;
+    }
+    video.play().catch(() => {
+      // The form remains readable on its dark background if playback is blocked.
+    });
+  }
+  reducedMotion.addEventListener('change', syncTalkVideo);
+  document.addEventListener('visibilitychange', syncTalkVideo);
+
   const form = document.getElementById('contact-form');
   const originalParent = form.parentElement;
   const { topic, message } = form.elements;
@@ -293,6 +306,7 @@ const compactBenefits = window.matchMedia('(max-width: 1100px), (prefers-reduced
     message.placeholder = document.documentElement.lang === 'en'
       ? 'What would you like to discuss?' : 'O czym chcesz porozmawiać?';
     dialog.showModal();
+    syncTalkVideo();
     dialog.querySelector('.talk-layout').scrollTop = 0;
   });
   form.addEventListener('reset', () => {
@@ -308,6 +322,7 @@ const compactBenefits = window.matchMedia('(max-width: 1100px), (prefers-reduced
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
+    syncTalkVideo();
     if (defaultTopic) topic.value = '';
     form.insertBefore(topicGroup, topicPosition);
     message.placeholder = placeholder;
@@ -378,7 +393,6 @@ const translations = {
   "Oferta": "Offer",
   "Raporty i panele danych": "Reports and data dashboards",
   "Doradztwo i opieka": "Consulting and support",
-  "Konsultacja": "Consultation",
   "Aplikacje na miarę": "Apps built for",
   "Twojej firmy": "your business",
   "Skieruj budżet tam,": "Invest in the ads",

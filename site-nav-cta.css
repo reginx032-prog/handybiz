@@ -56,23 +56,8 @@
 .home-nav-consultation:focus-visible,
 .mob-nav .mob-nav-cta:focus-visible { outline: 2px solid #c8a96e; outline-offset: 4px; }
 .home-nav-consultation { margin-left: 16px; }
-.home-nav-consultation .consultation-short { display: none; }
 @media (max-width: 940px) {
-  .home-nav-consultation {
-    margin-left: auto;
-    min-height: 44px;
-    gap: 8px;
-    padding: 7px 8px 7px 15px !important;
-    text-transform: none;
-    letter-spacing: 0;
-  }
-  .home-nav-consultation::after { width: 24px; height: 24px; flex-basis: 24px; }
-  .home-nav-consultation .consultation-long { display: none; }
-  .home-nav-consultation .consultation-short { display: inline; }
-}
-@media (max-width: 350px) {
-  .home-nav-consultation { padding-inline: 12px !important; }
-  .home-nav-consultation::after { display: none; }
+  .home-nav-consultation { display: none; }
 }
 .mob-nav a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
