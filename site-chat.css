@@ -33,7 +33,7 @@ html:has(#hb-chat[open]) { overflow: hidden; }
 #hb-chat {
   --pad: 22px;
   width: min(406px, calc(100vw - var(--edge) * 2));
-  height: min(548px, calc(100dvh - var(--edge) * 2));
+  height: min(596px, calc(100dvh - var(--edge) * 2));
   max-width: none;
   max-height: none;
   padding: 0;
@@ -60,7 +60,6 @@ html:has(#hb-chat[open]) { overflow: hidden; }
 }
 #hb-chat .hb-head img { width: 44px; height: 44px; object-fit: contain; }
 #hb-chat-title { display: block; font-size: 16px; font-weight: 750; letter-spacing: -.035em; }
-#hb-chat .hb-caption { display: block; font-size: 12px; color: #c1c1c1; }
 #hb-chat .hb-close, #hb-chat .hb-composer button {
   display: grid;
   place-items: center;
@@ -131,9 +130,18 @@ html:has(#hb-chat[open]) { overflow: hidden; }
   font-weight: 650;
   color: var(--gold);
 }
-#hb-chat .hb-bottom { padding: 12px var(--pad) 5px; border-top: 1px solid #ffffff19; }
+#hb-chat .hb-bottom { padding: 12px var(--pad) 14px; border-top: 1px solid #ffffff19; }
 #hb-chat .hb-contact { margin: 3px auto 0; color: #fff; font-size: 13px; }
 #hb-chat .hb-contact[hidden] { display: none; }
+#hb-chat #hb-chat-note {
+  margin: 0;
+  color: #b6b6b6;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+#hb-chat .hb-contact[hidden] + #hb-chat-note { margin-top: 10px; }
 #hb-chat .hb-composer {
   display: flex;
   align-items: center;
@@ -171,10 +179,20 @@ html:has(#hb-chat[open]) { overflow: hidden; }
   #hb-chat .hb-head { padding: 10px var(--pad); gap: 9px; }
   #hb-chat .hb-head img { width: 36px; height: 36px; }
   #hb-chat .hb-scroll { padding-top: 16px; }
-  #hb-chat .hb-bottom { padding-bottom: max(2px, env(safe-area-inset-bottom)); }
+  #hb-chat .hb-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 360px), (max-height: 610px) {
+  #hb-chat .hb-head { padding-block: 6px; }
+  #hb-chat .hb-scroll { padding-block: 9px 8px; }
+  #hb-chat .hb-start { margin-bottom: 12px; }
+  #hb-chat .hb-greeting { font-size: 23px; margin-bottom: 6px; }
+  #hb-chat .hb-help { font-size: 13px; }
+  #hb-chat .hb-choices { gap: 5px; }
+  #hb-chat .hb-choices button { min-height: 44px; padding: 6px 10px; }
+  #hb-chat .hb-bottom { padding-top: 8px; }
+  #hb-chat .hb-contact { min-height: 36px; }
 }
 @media (max-height: 450px) {
-  #hb-chat .hb-contact { min-height: 36px; }
   #hb-chat .hb-head, #hb-chat .hb-bottom { padding-block: 4px; }
 }
 @media (prefers-reduced-motion: no-preference) {

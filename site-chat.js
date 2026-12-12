@@ -26,7 +26,10 @@
     english = document.documentElement.lang === 'en';
     label(button, copy('Zapytaj o ofertę HANDYBIZ', 'Ask about HANDYBIZ services'));
     get('#hb-chat-title').textContent = copy('Asystent HANDYBIZ', 'HANDYBIZ assistant');
-    get('.hb-caption').textContent = copy('Odpowiedzi z handybiz.pl', 'Answers from handybiz.pl');
+    get('#hb-chat-note').textContent = copy(
+      'Nie zapisujemy rozmów. Asystent streszcza treści ze strony i odpowiada na podstawowe pytania.',
+      'We don’t save chats. The assistant summarizes this website and answers basic questions.'
+    );
     label(close, copy('Zamknij czat', 'Close chat'));
     get('.hb-greeting').textContent = copy('W czym mogę pomóc?', 'How can I help?');
     get('.hb-help').textContent = copy('Zapytaj o nasze usługi lub wybierz pytanie. Dane kontaktowe podaj dopiero w formularzu.',

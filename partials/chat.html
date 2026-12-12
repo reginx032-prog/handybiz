@@ -4,10 +4,10 @@
     <g fill="#e5c689"><circle cx="10" cy="15" r="1.65"/><circle cx="16" cy="15" r="1.65"/><circle cx="22" cy="15" r="1.65"/></g>
   </svg>
 </button>
-<dialog id="hb-chat" aria-labelledby="hb-chat-title" data-answers="chat-answers.js" data-knowledge="chat-data.json">
+<dialog id="hb-chat" aria-labelledby="hb-chat-title" aria-describedby="hb-chat-note" data-answers="chat-answers.js" data-knowledge="chat-data.json">
   <div class="hb-head">
     <img src="assets/responsive/mark-144.webp" width="44" height="44" loading="lazy" alt="">
-    <div><strong id="hb-chat-title"></strong><small class="hb-caption"></small></div>
+    <strong id="hb-chat-title"></strong>
     <button class="hb-close" type="button" aria-label="Zamknij czat" autofocus>
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg>
     </button>
@@ -28,6 +28,7 @@
       </button>
     </form>
     <a class="hb-contact" href="kontakt.html#contact-form"></a>
+    <p id="hb-chat-note"></p>
   </div>
 </dialog>
 <script defer src="site-chat.js"></script>
