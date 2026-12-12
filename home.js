@@ -537,7 +537,7 @@ const serviceRouteGuide = document.getElementById('service-route-guide');
 const serviceRouteProgress = document.getElementById('service-route-progress');
 const serviceRouteRunner = document.getElementById('service-route-runner');
 const serviceDesktop = window.matchMedia('(min-width: 1101px) and (min-height: 761px) and (prefers-reduced-motion: no-preference)');
-const routeLength = serviceRouteGuide?.getTotalLength() || 0;
+let routeLength;
 let serviceScrollFrame = 0;
 let previousRouteProgress;
 let previousTranslate;
@@ -558,6 +558,7 @@ function updateServiceRoute(progress, enabled) {
   serviceStage.classList.toggle('route-fading', traced > 0.985);
   serviceStage.style.setProperty('--service-route-progress', traced.toFixed(4));
   serviceRouteProgress.style.strokeDashoffset = String(1 - traced);
+  routeLength ??= serviceRouteGuide.getTotalLength();
   const routePoint = serviceRouteGuide.getPointAtLength(routeLength * traced);
   serviceRouteRunner.setAttribute('cx', routePoint.x.toFixed(2));
   serviceRouteRunner.setAttribute('cy', routePoint.y.toFixed(2));
@@ -597,10 +598,14 @@ function queueServiceScrollUpdate() {
   });
 }
 
-window.addEventListener('scroll', queueServiceScrollUpdate, { passive: true });
+function syncServiceScroll() {
+  if (serviceDesktop.matches) window.addEventListener('scroll', queueServiceScrollUpdate, { passive: true });
+  else window.removeEventListener('scroll', queueServiceScrollUpdate);
+  updateServiceScroll();
+}
 window.addEventListener('resize', queueServiceScrollUpdate, { passive: true });
-serviceDesktop.addEventListener?.('change', queueServiceScrollUpdate);
-updateServiceScroll();
+serviceDesktop.addEventListener('change', syncServiceScroll);
+syncServiceScroll();
 
 /* -- BENEFITS REEL -- */
 const benefitsScroll = document.getElementById('benefits-scroll');
@@ -671,9 +676,12 @@ function setScrollHeadingProgress(rect, heading, prefix) {
   return eased;
 }
 
+let staticTabs = false;
 function setBenefitTabsProgress(rect) {
   if (!benefitsTabs.length) return;
   if (compactBenefits.matches) {
+    if (staticTabs) return;
+    staticTabs = true;
     benefitsTabs.forEach(tab => {
       tab.style.setProperty('--benefit-tab-opacity', '1');
       tab.style.setProperty('--benefit-tab-x', '0px');
@@ -682,6 +690,7 @@ function setBenefitTabsProgress(rect) {
     });
     return;
   }
+  staticTabs = false;
   if (!rect) return;
   const viewport = window.innerHeight || document.documentElement.clientHeight || 1;
   const start = viewport * 0.84;
@@ -922,7 +931,7 @@ function updateBenefitHeadingScroll() {
   howLastScrollY = currentScrollY;
   // Read section positions together before updating animated styles.
   const benefitsRect = benefitsScroll?.getBoundingClientRect();
-  const menuRect = benefitsMenu?.getBoundingClientRect();
+  const menuRect = compactBenefits.matches ? null : benefitsMenu?.getBoundingClientRect();
   const serviceRect = serviceShowcase?.getBoundingClientRect();
   const howRect = howSection?.getBoundingClientRect();
   const titleRect = howHead?.getBoundingClientRect();

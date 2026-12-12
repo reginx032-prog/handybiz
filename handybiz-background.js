@@ -1,26 +1,9 @@
-/* HERO WEBGL SHADER BACKGROUND */
-function initHeroBackground(canvas) {
-  if (!canvas) return;
-
-  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion) {
-    canvas.style.display = 'none';
-    return;
-  }
-
+// The same renderer runs in a dedicated worker or directly on older browsers.
+function createHeroRenderer(canvas, timeOrigin, failed) {
   const gl = canvas.getContext('webgl', {
-    alpha: true,
-    antialias: false,
-    depth: false,
-    stencil: false,
-    preserveDrawingBuffer: false,
-    powerPreference: 'default',
+    alpha: true, antialias: false, depth: false, stencil: false
   });
-
-  if (!gl) {
-    canvas.style.display = 'none';
-    return;
-  }
+  if (!gl) return failed();
 
   const vertexShader = `
     attribute vec2 a_position;
@@ -118,6 +101,7 @@ function initHeroBackground(canvas) {
 
   function makeShader(type, source) {
     const shader = gl.createShader(type);
+    if (!shader) return null;
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     return shader;
@@ -126,35 +110,34 @@ function initHeroBackground(canvas) {
   const parallel = gl.getExtension('KHR_parallel_shader_compile');
   const vs = makeShader(gl.VERTEX_SHADER, vertexShader);
   const fs = makeShader(gl.FRAGMENT_SHADER, fragmentShader);
-  if (!vs || !fs) {
-    canvas.style.display = 'none';
-    return;
-  }
-
   const program = gl.createProgram();
+  if (!vs || !fs || !program) return failed();
   gl.attachShader(program, vs);
   gl.attachShader(program, fs);
   gl.linkProgram(program);
   gl.deleteShader(vs);
   gl.deleteShader(fs);
+
+  let state;
+  let render;
   function waitForProgram() {
-    if (gl.isContextLost()) return;
+    if (gl.isContextLost()) return failed();
     if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
       requestAnimationFrame(waitForProgram);
       return;
     }
-    renderHero(canvas, gl, program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return failed();
+    render = bindHero(canvas, gl, program, performance.timeOrigin - timeOrigin);
+    if (state) render(state);
   }
   requestAnimationFrame(waitForProgram);
+  return next => {
+    state = next;
+    if (render) render(state);
+  };
 }
 
-function renderHero(canvas, gl, program) {
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.warn('Hero shader link failed:', gl.getProgramInfoLog(program));
-    canvas.style.display = 'none';
-    return;
-  }
-
+function bindHero(canvas, gl, program, timeOffset) {
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
@@ -166,88 +149,130 @@ function renderHero(canvas, gl, program) {
   const resolutionLoc = gl.getUniformLocation(program, 'u_resolution');
   const timeLoc = gl.getUniformLocation(program, 'u_time');
   const mobileHeroLoc = gl.getUniformLocation(program, 'u_mobile_hero');
-  const mobileHeroMedia = canvas.id === 'hero-shader-bg' ? window.matchMedia?.('(max-width: 540px)') : null;
-  const isCoarse = window.matchMedia?.('(pointer: coarse)').matches;
-  const targetFrameMs = isCoarse ? 1000 / 20 : 1000 / 30;
-  let raf = 0;
-  let active = true;
-  let lastFrame = 0;
-  let lastW = 0;
-  let lastH = 0;
-
   gl.useProgram(program);
   gl.enableVertexAttribArray(positionLoc);
   gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0);
   gl.disable(gl.DEPTH_TEST);
   gl.clearColor(0, 0, 0, 0);
 
-  function resize() {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.15 : 1.6);
-    const width = Math.max(1, Math.floor(rect.width * dpr));
-    const height = Math.max(1, Math.floor(rect.height * dpr));
-    gl.uniform1f(mobileHeroLoc, mobileHeroMedia?.matches ? 1 : 0);
-    if (width === lastW && height === lastH) return;
-    lastW = width;
-    lastH = height;
-    canvas.width = width;
-    canvas.height = height;
+  let frame = 0;
+  let lastFrame = 0;
+  let interval;
+  function draw(ts) {
+    if (ts - lastFrame >= interval) {
+      lastFrame = ts;
+      gl.uniform1f(timeLoc, (ts + timeOffset) * .001);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+    frame = requestAnimationFrame(draw);
+  }
+  return ({ width, height, mobile, active, fps }) => {
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
     gl.viewport(0, 0, width, height);
     gl.uniform2f(resolutionLoc, width, height);
-  }
-
-  function draw(ts) {
-    if (!active || document.hidden) {
-      raf = 0;
-      return;
+    gl.uniform1f(mobileHeroLoc, mobile ? 1 : 0);
+    interval = 1000 / fps;
+    if (active && !frame) frame = requestAnimationFrame(draw);
+    if (!active && frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
     }
-    if (ts - lastFrame < targetFrameMs) {
-      raf = requestAnimationFrame(draw);
-      return;
-    }
-    lastFrame = ts;
-    gl.uniform1f(timeLoc, ts * 0.001);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-    raf = requestAnimationFrame(draw);
-  }
-
-  function start() {
-    if (!raf) {
-      lastFrame = 0;
-      raf = requestAnimationFrame(draw);
-    }
-  }
-
-  function stop() {
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
-  }
-
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      active = entry.isIntersecting;
-      if (active) start();
-      else stop();
-    }, { threshold: 0.02 });
-    observer.observe(canvas);
-  }
-
-  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
-  else window.addEventListener('resize', resize, { passive: true });
-  if (mobileHeroMedia?.addEventListener) mobileHeroMedia.addEventListener('change', resize);
-  else mobileHeroMedia?.addListener?.(resize);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop();
-    else if (active) start();
-  });
-
-  resize();
-  start();
+  };
 }
 
-// Give the page and its text a chance to paint before starting the background.
-requestAnimationFrame(() => {
-  const start = () => document.querySelectorAll('#hero-shader-bg, [data-handybiz-background]').forEach(initHeroBackground);
-  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 500 });
-  else requestAnimationFrame(start);
-});
+function mountHero(canvas, script) {
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!canvas || motion.matches) return;
+  const mobile = matchMedia('(max-width: 540px)');
+  const coarse = matchMedia('(pointer: coarse)');
+  let visible = true;
+  let worker;
+  let update;
+  let transferred = false;
+
+  function sync() {
+    if (!update) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(devicePixelRatio || 1, coarse.matches ? 1.15 : 1.6);
+    update({
+      width: Math.max(1, Math.floor(rect.width * dpr)),
+      height: Math.max(1, Math.floor(rect.height * dpr)),
+      mobile: mobile.matches,
+      fps: coarse.matches ? 20 : 30,
+      active: visible && !document.hidden && !motion.matches
+    });
+  }
+
+  const size = window.ResizeObserver && new ResizeObserver(sync);
+  const visibility = window.IntersectionObserver && new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  });
+  function observe() {
+    size?.observe(canvas);
+    visibility?.observe(canvas);
+  }
+  function fallback() {
+    worker?.terminate();
+    worker = null;
+    // A transferred canvas cannot be reused for a main-thread WebGL context.
+    if (transferred) {
+      transferred = false;
+      size?.disconnect();
+      visibility?.disconnect();
+      const replacement = canvas.cloneNode(false);
+      canvas.replaceWith(replacement);
+      canvas = replacement;
+      observe();
+    }
+    update = createHeroRenderer(canvas, performance.timeOrigin, () => {
+      canvas.style.display = 'none';
+    });
+    sync();
+  }
+
+  observe();
+  if (!size) window.addEventListener('resize', sync);
+  document.addEventListener('visibilitychange', sync);
+  for (const media of [motion, mobile, coarse]) media.addEventListener('change', sync);
+  if (!canvas.transferControlToOffscreen || !window.Worker || location.protocol === 'file:') return fallback();
+
+  try {
+    // Only the already loaded, same-origin background script may become a worker.
+    const url = new URL(script);
+    if (url.origin !== location.origin || !/^\/handybiz-background(?:\.[a-f0-9]{12})?\.js$/.test(url.pathname)) return fallback();
+    const policy = window.trustedTypes?.createPolicy('handybiz-background', { createScriptURL: () => script });
+    worker = new Worker(policy ? policy.createScriptURL(script) : script);
+    worker.addEventListener('error', fallback, { once: true });
+    worker.addEventListener('message', event => {
+      if (event.data === 'unsupported' && worker) fallback();
+    });
+    const offscreen = canvas.transferControlToOffscreen();
+    transferred = true;
+    worker.postMessage({ canvas: offscreen, origin: performance.timeOrigin }, [offscreen]);
+    update = state => worker.postMessage(state);
+    sync();
+  } catch {
+    fallback();
+  }
+}
+
+if (typeof document === 'undefined') {
+  let update;
+  self.onmessage = ({ data }) => {
+    if (!data.canvas) return update?.(data);
+    const failed = () => self.postMessage('unsupported');
+    if (!self.requestAnimationFrame) return failed();
+    update = createHeroRenderer(data.canvas, data.origin, failed);
+  };
+} else {
+  const script = document.currentScript.src;
+  requestAnimationFrame(() => {
+    const start = () => mountHero(document.getElementById('hero-shader-bg'), script);
+    if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 500 });
+    else requestAnimationFrame(start);
+  });
+}
