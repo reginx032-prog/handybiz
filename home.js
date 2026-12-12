@@ -212,12 +212,14 @@ window.addEventListener('hashchange', clearHomeFragment);
 
 /* ── NAVBAR ── */
 const nav = document.getElementById('navbar');
-nav.querySelector('a.nav-logo').addEventListener('click', event => {
+function returnHome(event) {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
   event.preventDefault();
+  event.currentTarget.closest('dialog')?.close();
   clearHomeFragment();
   window.scrollTo({ top: 0 });
-});
+}
+document.querySelectorAll('a.nav-logo').forEach(logo => logo.addEventListener('click', returnHome));
 
 let scrollTicking = false;
 let lastScrolled = false;
@@ -440,6 +442,7 @@ const attributeTranslations = {
   },
   'aria-label': {
     'Menu nawigacyjne': 'Navigation menu',
+    'HANDYBIZ, strona główna': 'HANDYBIZ, home',
     'HANDYBIZ na Facebooku': 'HANDYBIZ on Facebook',
     'HANDYBIZ na Instagramie': 'HANDYBIZ on Instagram',
     'Wybierz język strony': 'Choose website language',
