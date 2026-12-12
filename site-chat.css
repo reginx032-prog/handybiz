@@ -98,7 +98,7 @@ html:has(#hb-chat[open]) { overflow: hidden; }
   font-size: 14px;
   font-weight: 620;
 }
-#hb-chat .hb-choices button::after, #hb-chat .hb-contact::after, #hb-chat .hb-answer a::after {
+#hb-chat .hb-choices button::after, #hb-chat .hb-contact::after, #hb-chat .hb-answer a:not(.hb-email)::after {
   content: '';
   display: inline-block;
   flex: none;
@@ -120,7 +120,8 @@ html:has(#hb-chat[open]) { overflow: hidden; }
   color: #101010;
 }
 #hb-chat .hb-answer { margin: 0 0 20px; color: #e6e6e6; line-height: 1.55; }
-#hb-chat .hb-answer a, #hb-chat .hb-contact {
+#hb-chat .hb-answer .hb-email { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+#hb-chat .hb-answer a:not(.hb-email), #hb-chat .hb-contact {
   display: flex;
   width: fit-content;
   align-items: center;
@@ -132,6 +133,7 @@ html:has(#hb-chat[open]) { overflow: hidden; }
 }
 #hb-chat .hb-bottom { padding: 12px var(--pad) 5px; border-top: 1px solid #ffffff19; }
 #hb-chat .hb-contact { margin: 3px auto 0; color: #fff; font-size: 13px; }
+#hb-chat .hb-contact[hidden] { display: none; }
 #hb-chat .hb-composer {
   display: flex;
   align-items: center;

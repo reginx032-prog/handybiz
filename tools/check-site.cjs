@@ -403,6 +403,66 @@ test('Asystent rozpoznaje tematy formularza, dopytania i brak danych w ofercie',
   }
 });
 
+test('Asystent obsługuje uproszczoną pisownię, literówki i pytania bez wskazanej usługi', async () => {
+  const { createAssistant } = await import('../chat-answers.js');
+  const entries = chatKnowledge(publicFiles());
+  const ask = createAssistant(entries);
+  const simple = value => value.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/\p{M}/gu, '');
+  for (const { title } of entries) assert.deepEqual(ask(simple(title)), ask(title), title);
+  for (const prompt of ['Czy to już działa?', 'Kiedy możemy się spotkać?', 'Czy to się zwróci?', 'Jak wygląda współpraca?']) {
+    assert.deepEqual(ask(simple(prompt)), ask(prompt));
+    assert.notEqual(ask(prompt).state.intent, 'unknown');
+  }
+  const vague = ask('Czy to już działa?');
+  assert.equal(vague.state.intent, 'subject');
+  assert.match(vague.text, /hello@handybiz\.pl/);
+  for (const option of vague.options) assert.ok(ask(option, vague.state).url, option);
+  assert.equal(ask('formualrz').state.intent, 'form');
+  assert.equal(ask('Kiedy najbliższa konsutlacja?').state.intent, 'date');
+  assert.equal(ask('Z jakiego źródła pochodzą te dane?').state.intent, 'source');
+  assert.match(ask('Administrator danych').url, /#administrator$/);
+});
+
+test('Czat rozróżnia cennik, wycenę i opłacalność oraz pamięta ostatni temat', async () => {
+  const { createAssistant } = await import('../chat-answers.js');
+  const ask = createAssistant(chatKnowledge(publicFiles()));
+  const list = ask('Macie cennik na waszej stronie?');
+  assert.equal(list.state.intent, 'quotes');
+  assert.match(list.text, /indywidualną wycenę/);
+  const url = 'kalkulator-kosztow.html#kalkulator';
+  for (const item of list.options) {
+    const quote = ask(item, list.state);
+    assert.equal(quote.state.intent, 'price', item);
+    assert.equal(quote.calculator.url, url);
+    assert.ok(!ask('A pozostałe usługi?', quote.state).options.includes(item));
+  }
+  const savings = ask('Czy automatyzacja jest opłacalna?');
+  assert.equal(savings.url, url);
+  assert.match(savings.text, /12 miesięcy/);
+  for (const option of savings.options) assert.equal(ask(option, savings.state).url, url);
+  const booking = ask('W jakim terminie możemy się spotkać?');
+  assert.match(booking.text, /poniedziałku/);
+  assert.match(ask('Jak to przebiega?', booking.state).text, /online/);
+  const form = ask('Formularz kontaktowy');
+  assert.match(ask('Gdzie go znajdę?', form.state).text, /pod polem/);
+});
+
+test('Asystent kończy rozmowę bez kolejnych zachęt, a po nowym pytaniu wraca do oferty', async () => {
+  const { createAssistant } = await import('../chat-answers.js');
+  const ask = createAssistant(chatKnowledge(publicFiles()));
+  for (const greeting of ['Halo', 'HALO?!', 'halooo']) {
+    assert.equal(ask(greeting).text, 'Halo, dzień dobry! W czym możemy pomóc?');
+  }
+  const end = ask('Nie, dziękuję za pomoc');
+  assert.ok(end.quiet);
+  assert.deepEqual(end.options, []);
+  assert.match(end.text, /hello@handybiz\.pl/);
+  assert.notEqual(ask('STOP', end.state).text, end.text);
+  assert.equal(ask('CRM', end.state).key, 'systems');
+  assert.equal(ask('???').state.intent, 'clarify');
+  assert.notEqual(ask('Nie wiem, od czego zacząć').state.intent, 'end');
+});
+
 test('Reguły publikacji przekierowują duplikat strony i rozróżniają wersje plików', () => {
   const { headers, redirects } = require('../vercel.json');
   assert.deepEqual(redirects.find(rule => rule.source === '/index.html'),

@@ -64,6 +64,7 @@
   }
 
   function handoff(reply) {
+    contact.hidden = Boolean(reply?.quiet);
     contact.href = 'kontakt.html?temat=' + encodeURIComponent(reply?.topic || 'inne') + '#contact-form';
     contact.textContent = reply?.handoff
       ? copy('Przejdź do formularza kontaktowego', 'Open the contact form')
@@ -76,11 +77,23 @@
     const speaker = document.createElement('span');
     speaker.className = 'hb-reader';
     speaker.textContent = user ? copy('Ty. ', 'You. ') : copy('Asystent. ', 'Assistant. ');
-    row.append(speaker, text);
-    if (reply?.url && reply.key !== 'contact') {
+    row.append(speaker);
+    const email = 'hello@handybiz.pl';
+    const at = user ? -1 : text.indexOf(email);
+    if (at === -1) row.append(text);
+    else {
+      const link = document.createElement('a');
+      link.className = 'hb-email';
+      link.href = 'mailto:' + email;
+      link.textContent = email;
+      row.append(text.slice(0, at), link, text.slice(at + email.length));
+    }
+    const links = [reply?.calculator, reply?.key !== 'contact' && reply];
+    for (const link of links) {
+      if (!link?.url) continue;
       const source = document.createElement('a');
-      source.href = reply.url;
-      source.textContent = reply.label;
+      source.href = link.url;
+      source.textContent = link.label;
       row.append(source);
     }
     log.append(row);
@@ -107,7 +120,7 @@
       text: copy('Nie udało się wczytać oferty. Spróbuj ponownie lub napisz do nas przez formularz.',
         'The service information is unavailable. Try again or use the contact form.'), handoff: true
     };
-    previous = reply.key;
+    previous = reply.state;
     message(reply.text, false, reply);
     log.removeAttribute('aria-busy');
     handoff(reply);
@@ -163,6 +176,7 @@
     viewport?.removeEventListener('resize', fitKeyboard);
     viewport?.removeEventListener('scroll', fitKeyboard);
     log.replaceChildren();
+    previous = undefined;
     field.value = '';
     button.setAttribute('aria-expanded', 'false');
     button.focus({ preventScroll: true });
