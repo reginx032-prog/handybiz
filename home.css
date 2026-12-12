@@ -470,6 +470,28 @@ h2.title {
   min-width: 0;
   padding-block: clamp(36px, 7svh, 90px);
 }
+.hero-intro {
+  position: relative;
+  width: fit-content;
+  margin-inline: auto;
+  --intro-scale: 1.18;
+  --intro-travel: clamp(90px, 16svh, 160px);
+}
+.hero-welcome {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% + 18px);
+  opacity: 0;
+  font-size: clamp(1.55rem, 4.2vw, 4.4rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #fffffff0;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
 .hero-brand {
   font-size: clamp(3rem, 9vw, 9.5rem);
   font-weight: 900;
@@ -551,7 +573,22 @@ h2.title {
   text-decoration: none;
   line-height: 1.35;
 }
-.hero-scroll strong { font-size: 1.08rem; font-weight: 650; letter-spacing: -.02em; }
+.hero-scroll strong {
+  position: relative;
+  margin-bottom: 4px;
+  font-size: 1.08rem;
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+.hero-scroll strong::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -3px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent) 24%, #f8daa0, var(--accent) 76%, transparent);
+  opacity: .8;
+}
 .hero-scroll span {
   font-size: .71rem;
   font-weight: 600;
@@ -566,10 +603,49 @@ h2.title {
   outline-offset: 6px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-tagline { animation: cinematicIn .52s .32s ease backwards; }
-  .hero-talk { animation: cinematicIn .5s .44s ease backwards; }
-  .hero-scroll { animation: cinematicIn .5s .56s ease backwards; }
-  .hero-content:focus-within :is(.hero-talk, .hero-scroll) { animation: none; }
+  .hero-intro { animation: heroBrandIntro 1.45s .08s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .hero-welcome { animation: welcomeIntro 1.35s .08s ease-in-out backwards; }
+  .hero-intro::after {
+    content: '';
+    position: absolute;
+    inset-inline: 11%;
+    bottom: clamp(-22px, -2.3svh, -10px);
+    height: clamp(2px, .2vw, 3px);
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--accent), #e8cc96, var(--accent), transparent);
+    box-shadow: 0 0 22px #c8a96e6b;
+    opacity: 0;
+    animation: heroGoldUnderline 1.25s .5s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  .hero-tagline { animation: cinematicIn .4s 1.55s ease backwards; }
+  .hero-talk { animation: cinematicIn .42s 1.68s ease backwards; }
+  .hero-scroll { animation: cinematicIn .45s 1.8s ease backwards; }
+  .hero-scroll strong::after { animation: recommendationPulse 2.8s 2s ease-in-out infinite backwards; }
+  .hero-scroll svg path { animation: scrollArrow 2.8s 2s ease-in-out infinite; }
+  /* Keep the actions visible if a visitor tabs into the hero during the intro. */
+  .hero-content:focus-within :is(.hero-intro, .hero-welcome, .hero-tagline, .hero-talk, .hero-scroll),
+  .hero-content:focus-within .hero-intro::after { animation-delay: -3s; }
+}
+@keyframes heroBrandIntro {
+  0%, 58% { transform: translateY(var(--intro-travel)) scale(var(--intro-scale)); }
+  100% { transform: none; }
+}
+@keyframes welcomeIntro {
+  0%, 100% { opacity: 0; }
+  18%, 68% { opacity: 1; }
+}
+@keyframes heroGoldUnderline {
+  0% { opacity: 0; transform: scaleX(0); }
+  22%, 64% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(.86); }
+}
+@keyframes recommendationPulse {
+  0%, 100% { opacity: .48; transform: scaleX(.8); }
+  50% { opacity: 1; transform: scaleX(1); }
+}
+@keyframes scrollArrow {
+  0%, 27%, 74%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
 }
 .hero-partners {
   padding-block: clamp(20px, 4svh, 48px);
@@ -2629,6 +2705,8 @@ html:has(.talk-dialog[open]) { overflow: hidden; }
   .hero::after {
     background: linear-gradient(180deg, rgba(5,5,5,.22), rgba(5,5,5,.08) 45%, rgba(5,5,5,.62) 100%);
   }
+  .hero-intro { --intro-scale: 1.08; }
+  .hero-welcome { font-size: clamp(1.1rem, 5.6vw, 1.7rem); bottom: calc(100% + 12px); }
   .hero-brand {
     font-size: clamp(2.6rem, 13vw, 3.75rem);
     letter-spacing: 0.004em;
@@ -2655,12 +2733,14 @@ html:has(.talk-dialog[open]) { overflow: hidden; }
 
 @media (max-height: 540px) {
   .hero-brand-group { padding-block: 18px; }
+  .hero-intro { --intro-travel: 19svh; }
+  .hero-welcome { font-size: min(4vw, 7svh); bottom: calc(100% + 10px); }
   .hero-brand { font-size: min(10vw, 15svh); }
   .hero-tagline { margin-top: 8px; max-width: none; font-size: 1rem; }
   .hero-talk { margin-top: 14px; min-height: 46px; padding-block: 6px; font-size: 1rem; }
   .hero-talk span { width: 34px; height: 34px; }
   .hero-scroll { display: flex; align-items: center; gap: 14px; }
-  .hero-scroll strong { font-size: .94rem; }
+  .hero-scroll strong { margin-bottom: 0; font-size: .94rem; }
   .hero-scroll span { font-size: .62rem; }
   .hero-scroll svg { margin: 0; width: 32px; }
   .hero-partners { scroll-margin-top: 92px; }
