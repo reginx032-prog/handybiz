@@ -274,30 +274,6 @@ window.addEventListener('scroll', queueHeroScrollOut, { passive: true });
 window.addEventListener('resize', queueHeroScrollOut, { passive: true });
 reducedMotion.addEventListener('change', queueHeroScrollOut);
 
-/* ── MOBILE MENU ── */
-function toggleMob() {
-  const menu = document.getElementById('mob-nav');
-  menu.classList.toggle('open');
-  document.querySelector('.burger')?.setAttribute('aria-expanded', String(menu.classList.contains('open')));
-  nav.classList.remove('nav-hidden');
-}
-function closeMob() { document.getElementById('mob-nav').classList.remove('open'); document.querySelector('.burger')?.setAttribute('aria-expanded', 'false'); }
-const mobileNav = document.getElementById('mob-nav');
-
-const compactNav = window.matchMedia('(max-width: 940px)');
-const languageSwitch = nav.querySelector('.lang-switch');
-const menuButton = nav.querySelector('.burger');
-function placeLanguageSwitch() {
-  if (compactNav.matches) {
-    mobileNav.prepend(languageSwitch);
-  } else {
-    nav.insertBefore(languageSwitch, menuButton);
-    closeMob();
-  }
-}
-placeLanguageSwitch();
-compactNav.addEventListener('change', placeLanguageSwitch);
-
 /* ── LANGUAGE SWITCH ── */
 const languageButtons = document.querySelectorAll('[data-lang-option]');
 const originalTextNodes = new WeakMap();
@@ -401,6 +377,9 @@ const attributeTranslations = {
     'Wybierz temat, a przygotujemy treść wiadomości. Możesz też napisać własną.': 'Choose a topic to get a draft, or write your own message.',
   },
   'aria-label': {
+    'Menu nawigacyjne': 'Navigation menu',
+    'HANDYBIZ na Facebooku': 'HANDYBIZ on Facebook',
+    'HANDYBIZ na Instagramie': 'HANDYBIZ on Instagram',
     'Wybierz język strony': 'Choose website language',
     'Główne usługi': 'Core services',
     'Nasi agenci AI': 'Our AI agents',

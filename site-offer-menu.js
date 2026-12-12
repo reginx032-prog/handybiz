@@ -2,20 +2,67 @@
   const trigger = document.querySelector('.nav-item-offer > a');
   const panel = document.getElementById('offer-menu');
   const mobile = document.getElementById('mob-nav');
-  if (!trigger || !panel || !mobile) return;
-  document.querySelector('.burger')?.addEventListener('click', () => toggleMob());
-
-  const content = panel.querySelector('.offer-menu-content');
-  document.body.append(panel);
-  const mobileContent = content.cloneNode(true);
-  mobile.querySelector('.mobile-offer-fallback').replaceWith(mobileContent);
-  mobile.addEventListener('click', event => {
-    if (event.target.closest('a[href]')) closeMob();
-  });
-
+  const burger = document.querySelector('.burger');
+  if (!trigger || !panel || !mobile || !burger) return;
   const header = trigger.closest('nav');
   const firstLink = panel.querySelector('a');
   const lastControl = panel.querySelector('.offer-menu-calculator');
+  document.body.append(panel);
+
+  // Share the service names and destinations without mounting desktop media on phones.
+  const menu = document.createElement('div');
+  menu.className = 'mobile-menu';
+  menu.setAttribute('role', 'navigation');
+  menu.setAttribute('aria-label', burger.getAttribute('aria-label'));
+  function addRow(className, ...children) {
+    const row = document.createElement('div');
+    row.className = className;
+    row.append(...children);
+    menu.append(row);
+    return row;
+  }
+  const heading = addRow('mobile-menu-head', panel.querySelector('.offer-menu-heading p').textContent);
+  const languages = header.id === 'navbar' && header.querySelector('.lang-switch');
+  const shortScreen = window.matchMedia('(min-width: 560px) and (max-height: 360px)');
+  for (const service of panel.querySelectorAll('a:not(.offer-menu-calculator)')) {
+    const link = document.createElement('a');
+    link.className = 'mobile-menu-service';
+    link.href = service.getAttribute('href');
+    link.textContent = (service.querySelector('strong') || service).textContent.trim();
+    if (link.pathname === location.pathname) link.setAttribute('aria-current', 'page');
+    menu.append(link);
+  }
+  const calculator = lastControl.cloneNode(false);
+  calculator.textContent = 'Kalkulator oszczędności';
+  addRow('mobile-menu-shortcuts', mobile.querySelector('a[href*="#realizacja"]'), calculator);
+  const contact = mobile.querySelector('a[href="kontakt.html"]');
+  contact.className = 'mob-nav-cta';
+  menu.append(contact);
+  const email = document.querySelector('.site-footer__email').cloneNode(true);
+  const socials = document.querySelector('.site-footer__socials').cloneNode(true);
+  addRow('mobile-menu-contact', email, socials);
+  Array.from(menu.children).forEach((row, i) => row.style.setProperty('--menu-index', i));
+  mobile.replaceChildren(menu);
+
+  function setMobileOpen(open) {
+    burger.setAttribute('aria-expanded', String(open));
+    mobile.classList.toggle('open', open);
+    document.documentElement.classList.toggle('mobile-menu-open', open);
+    if (open) {
+      header.classList.remove('nav-hidden');
+      mobile.scrollTop = 0;
+    }
+  }
+  burger.addEventListener('click', () => setMobileOpen(!mobile.classList.contains('open')));
+  mobile.addEventListener('click', event => {
+    if (event.target === mobile || event.target.closest('a[href]')) setMobileOpen(false);
+  });
+  document.addEventListener('focusin', event => {
+    if (mobile.classList.contains('open') && !header.contains(event.target) && !mobile.contains(event.target)) {
+      setMobileOpen(false);
+    }
+  });
+
   let closeTimer;
   let clickedOpen = false;
   function setOpen(open) {
@@ -62,8 +109,8 @@
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && mobile.classList.contains('open')) {
-      closeMob();
-      document.querySelector('.burger').focus();
+      setMobileOpen(false);
+      burger.focus({ preventScroll: true });
       return;
     }
     if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
@@ -80,7 +127,15 @@
     clickedOpen = !clickedOpen;
     setOpen(clickedOpen);
   });
-  window.addEventListener('resize', () => {
-    if (!trigger.getClientRects().length) setOpen(false);
-  });
+  function syncLayout() {
+    const compact = burger.getClientRects().length > 0;
+    if (compact) setOpen(false);
+    else if (mobile.classList.contains('open')) setMobileOpen(false);
+    if (languages) {
+      const container = compact && !shortScreen.matches ? heading : header;
+      if (languages.parentElement !== container) container.insertBefore(languages, container === header ? burger : null);
+    }
+  }
+  syncLayout();
+  window.addEventListener('resize', syncLayout);
 })();

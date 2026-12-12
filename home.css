@@ -324,39 +324,12 @@ html[lang="en"] .nav-links a {
 
 .burger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:10px; border:0; background:transparent; }
 .burger:focus-visible { outline:2px solid #fff; outline-offset:3px; }
-.burger span { display:block; width:24px; height:2px; background:var(--text); border-radius:2px; transition:var(--t); }
+.burger span { display:block; width:24px; height:2px; background:var(--text); border-radius:2px; }
 @media (min-width: 941px) and (max-width: 1100px) {
   #navbar { padding-inline: 20px; gap: 14px; }
   #navbar .nav-links { gap: 18px; }
   #navbar .home-nav-consultation, #navbar .lang-switch { margin-left: 0; }
 }
-
-.mob-nav {
-  display:none;
-  position:fixed;
-  top:74px; left:0; right:0;
-  background:#080808;
-  backdrop-filter:blur(24px);
-  border-bottom:1px solid var(--border);
-  z-index:199;
-  padding:28px 40px;
-  flex-direction:column;
-  gap:0;
-  max-height: calc(100vh - 74px);
-  overflow-y: auto;
-}
-.mob-nav.open { display:flex; }
-.mob-nav a {
-  color:var(--muted);
-  text-decoration:none;
-  font-size:1rem;
-  font-weight:500;
-  padding:14px 0;
-  border-bottom:1px solid var(--border);
-  transition:color var(--t);
-}
-.mob-nav a:last-child { border-bottom:none; }
-.mob-nav a:hover { color:var(--text); }
 
 /* ── BUTTONS ── */
 .btn {
@@ -2501,10 +2474,7 @@ textarea.form-ctrl { resize: vertical; min-height: 120px; line-height: 1.6; }
   .nav-logo-mark { width: 34px; height: 34px; }
   .nav-links { display: none; }
   #navbar > .lang-switch { display: none; }
-  .mob-nav .lang-switch { align-self: flex-start; margin: 0 0 16px; }
-  .mob-nav .lang-switch button { min-width: 44px; height: 36px; }
   .burger { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 8px; }
-  .mob-nav { padding: 24px 20px; }
 }
 @media (max-width: 768px) {
   section { padding: 74px 0; }
@@ -2672,12 +2642,6 @@ textarea.form-ctrl { resize: vertical; min-height: 120px; line-height: 1.6; }
     background: #080808 !important;
     border-bottom-color: transparent !important;
   }
-  .mob-nav {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    background: #080808 !important;
-  }
-
   .nav-logo-text::after,
   .service-label-line::after,
   .label::after {

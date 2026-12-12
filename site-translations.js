@@ -1,5 +1,6 @@
 const handybizTranslations = {
   "Oferta HANDYBIZ": "HANDYBIZ services",
+  "Kalkulator oszczędności": "Savings calculator",
   "Od czego zaczynamy?": "Where should we start?",
   "Co chcesz usprawnić w firmie?": "What would you like to improve in your business?",
   "Systemy ERP i CRM": "ERP and CRM systems",

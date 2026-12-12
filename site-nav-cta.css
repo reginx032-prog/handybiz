@@ -74,14 +74,6 @@
   .home-nav-consultation { padding-inline: 12px !important; }
   .home-nav-consultation::after { display: none; }
 }
-.mob-nav .mob-nav-cta,
-.mob-nav a.mob-nav-cta:last-child {
-  align-self: flex-start;
-  margin-top: 12px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid rgba(255,255,255,.88);
-}
-.mob-nav a:not(.mob-nav-cta) { font-size: .875rem; }
 .mob-nav a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .nav-links .nav-cta, .mob-nav .mob-nav-cta, .home-nav-consultation,

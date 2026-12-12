@@ -70,27 +70,6 @@ body.offer-preview-open .nav-offer-caret { transform: rotate(180deg); }
 .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 10px; border: 0; background: transparent; }
 .burger:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .burger span { width: 24px; height: 2px; border-radius: 2px; background: var(--text); }
-.mob-nav {
-  display: none;
-  position: fixed;
-  top: 74px;
-  left: 0;
-  right: 0;
-  z-index: 199;
-  flex-direction: column;
-  padding: 22px;
-  max-height: calc(100vh - 74px);
-  overflow-y: auto;
-  background: #080808;
-  border-bottom: 1px solid var(--border);
-}
-.mob-nav.open { display: flex; }
-.mob-nav a {
-  color: var(--muted);
-  text-decoration: none;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--border);
-}
 
 /* Shared header on content and offer pages. */
 .nav-links { padding: 0; margin-top: 0; }

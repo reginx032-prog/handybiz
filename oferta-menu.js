@@ -1,17 +1,5 @@
 const pageNav = document.querySelector('nav');
 
-function toggleMob() {
-  const menu = document.getElementById('mob-nav');
-  menu.classList.toggle('open');
-  document.querySelector('.burger')?.setAttribute('aria-expanded', String(menu.classList.contains('open')));
-  if (pageNav) pageNav.classList.remove('nav-hidden');
-}
-
-function closeMob() {
-  document.getElementById('mob-nav').classList.remove('open');
-  document.querySelector('.burger')?.setAttribute('aria-expanded', 'false');
-}
-
 const mobileNav = document.getElementById('mob-nav');
 let navScrollTicking = false;
 let lastScrollY = window.scrollY;

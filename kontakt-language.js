@@ -49,7 +49,15 @@ const siteTranslations = {
   const attributeOriginals = new WeakMap();
   const labelOriginals = new WeakMap();
   const buttons = document.querySelectorAll('[data-lang-option]');
-  const labels = {'Wybierz język strony':'Choose website language','Menu nawigacyjne':'Navigation menu','HANDYBIZ, strona główna':'HANDYBIZ homepage','Dostępne usługi':'Available services','Nawigacja w stopce':'Footer navigation'};
+  const labels = {
+    'Wybierz język strony': 'Choose website language',
+    'Menu nawigacyjne': 'Navigation menu',
+    'HANDYBIZ, strona główna': 'HANDYBIZ homepage',
+    'Dostępne usługi': 'Available services',
+    'Nawigacja w stopce': 'Footer navigation',
+    'HANDYBIZ na Facebooku': 'HANDYBIZ on Facebook',
+    'HANDYBIZ na Instagramie': 'HANDYBIZ on Instagram'
+  };
   const placeholders = {'Jan Kowalski':'John Smith','Nazwa firmy':'Company name','jan@firma.pl':'john@company.com','Wybierz temat, a przygotujemy treść wiadomości. Możesz też napisać własną.':'Choose a topic to get a draft, or write your own message.'};
   function setLanguage(lang) {
     const en = lang === 'en';
