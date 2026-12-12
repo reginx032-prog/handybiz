@@ -155,7 +155,8 @@
           <p>Wypełnij formularz, a wrócimy do Ciebie z odpowiedzią.</p>
           <p id="contact-agent-selection" class="contact-page__selection" hidden></p>
         </div>
-        <form class="contact-page__form" id="contact-form" data-inquiry-form method="post" action="/api/form-config">
+        <form class="contact-page__form" id="contact-form" data-inquiry-form method="post" action="https://api.web3forms.com/submit">
+          <input type="hidden" name="access_key" value="d30bed6f-1722-4b09-8198-40f06390e389">
           <input type="hidden" name="subject" value="Nowa wiadomość ze strony kontaktowej HANDYBIZ">
           <input type="hidden" name="from_name" value="HANDYBIZ Website">
 
@@ -255,7 +256,7 @@
 <script src="site-offer-menu.js?v=cost-link"></script>
 <script src="inquiry-draft.js"></script>
 <script src="inquiry-email-domains.js"></script>
-<script src="inquiry-submit.js?v=config"></script>
+<script src="inquiry-submit.js?v=direct"></script>
 <script src="site-video.js"></script>
 <script src="oferta-menu.js?v=20261126-menu"></script>
 <script src="site-translations.js"></script>

@@ -3,9 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const { randomUUID } = require('node:crypto');
-const { publicFiles, privateContent } = require('./build-site.cjs');
+const { publicFiles, privateContent, checkRecipient } = require('./build-site.cjs');
 const { companyProfiles, profileForStaff, processes, billPlan, scaleInvoice, compareAgent, estimateCost, readCostNumber } = require('../kalkulator.js');
-const { getFormId } = require('../api/form-config.js');
 
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -199,18 +198,18 @@ test('Polskie kwoty, granice zakresu i liczby całkowite', () => {
   for (const bad of ['-1', '1.2.3', '3e5', '5001', '', '1 2', '5,444']) assert.ok(Number.isNaN(parse(bad)));
 });
 
-test('Konfiguracja Web3Forms udostępnia wyłącznie identyfikator formularza', () => {
-  const original = process.env.WEB3FORMS_ACCESS_KEY;
-  try {
-    delete process.env.WEB3FORMS_ACCESS_KEY;
-    assert.equal(getFormId(), null);
-    process.env.WEB3FORMS_ACCESS_KEY = 'invalid';
-    assert.equal(getFormId(), null);
-    process.env.WEB3FORMS_ACCESS_KEY = randomUUID();
-    assert.ok(getFormId());
-  } finally {
-    if (original === undefined) delete process.env.WEB3FORMS_ACCESS_KEY;
-    else process.env.WEB3FORMS_ACCESS_KEY = original;
+test('Trzy formularze kierują zgłoszenia prosto do tego samego odbiorcy Web3Forms', () => {
+  const endpoint = 'https://api.web3forms.com/submit';
+  const client = read('inquiry-submit.js');
+  const csp = require('../vercel.json').headers[0].headers.find(h => h.key === 'Content-Security-Policy').value;
+  assert.ok(csp.includes('form-action ' + endpoint + ';'));
+  assert.ok(csp.includes("connect-src 'self' " + endpoint + ';'));
+  assert.ok(client.includes('fetch(form.action,') && !client.includes('/api/form-config'));
+  for (const name of ['index.html', 'kontakt.html', 'bezplatna-konsultacja.html']) {
+    const html = read(name);
+    assert.ok(!checkRecipient(name, html).includes('name="access_key"'));
+    assert.throws(() => checkRecipient(name, html.replace(endpoint, '/other')), /recipient/);
+    assert.throws(() => checkRecipient(name, html.replace('name="access_key"', 'name="other"')), /recipient/);
   }
 });
 
@@ -231,7 +230,7 @@ test('Menu, kotwice, formularze i pliki publiczne', () => {
       assert.ok((page ? read(page) : html).includes('id="' + id + '"'), file + ' #' + id);
     }
     if (html.includes('data-inquiry-form')) {
-      assert.ok(html.includes('action="/api/form-config"') && html.includes('inquiry-submit.js'));
+      assert.ok(html.includes('action="https://api.web3forms.com/submit"') && html.includes('inquiry-submit.js'));
       forms++;
     }
   }
@@ -269,7 +268,7 @@ test('Adresy w mapie witryny, danych strukturalnych i indeksie tekstowym są sp�
 });
 
 test('Pliki pomocnicze i konfiguracja nie zawierają prywatnych danych', () => {
-  const files = ['api/form-config.js', 'vercel.json', 'README.md', 'partials/offer-menu.html', 'partials/footer.html',
+  const files = ['vercel.json', 'README.md', 'partials/offer-menu.html', 'partials/footer.html',
     'tools/preview.cjs', 'tools/sync-footer.cjs', 'tools/sync-offer-menu.cjs', 'tools/check-site.cjs'];
   for (const file of files) {
     const source = read(file);
@@ -278,34 +277,14 @@ test('Pliki pomocnicze i konfiguracja nie zawierają prywatnych danych', () => {
   assert.ok(privateContent.some(pattern => pattern.test(randomUUID())));
 });
 
-test('Identyfikator formularza nie trafia do pamięci podręcznej ani do odpowiedzi dla innej witryny', () => {
-  const handler = require('../api/form-config.js');
-  const request = (method, site) => {
-    const res = {
-      headers: {}, status: 200,
-      setHeader(key, value) { this.headers[key] = value; },
-      writeHead(status) { this.status = status; return this; },
-      end(body) { this.body = JSON.parse(body); }
-    };
-    handler({ method, headers: { 'sec-fetch-site': site } }, res);
-    return res;
-  };
-  const original = process.env.WEB3FORMS_ACCESS_KEY;
-  try {
-    delete process.env.WEB3FORMS_ACCESS_KEY;
-    assert.equal(request('GET', 'same-origin').status, 503);
-    process.env.WEB3FORMS_ACCESS_KEY = randomUUID();
-    assert.equal(request('POST', 'same-origin').status, 405);
-    const blocked = request('GET', 'cross-site');
-    assert.equal(blocked.status, 403);
-    assert.deepEqual(blocked.body, {});
-    const response = request('GET', 'same-origin');
-    assert.equal(response.status, 200);
-    assert.match(response.headers['Cache-Control'], /no-store/);
-    assert.deepEqual(Object.keys(response.body), ['formId']);
-    assert.ok(response.body.formId === process.env.WEB3FORMS_ACCESS_KEY);
-  } finally {
-    if (original === undefined) delete process.env.WEB3FORMS_ACCESS_KEY;
-    else process.env.WEB3FORMS_ACCESS_KEY = original;
-  }
+test('Zmiana identyfikatora lub dodatkowy klucz zatrzymuje publikację', () => {
+  const name = 'kontakt.html';
+  const page = read(name);
+  const other = randomUUID();
+  const replaced = page.replace(/name="access_key" value="[^"]+"/, 'name="access_key" value="' + other + '"');
+  assert.throws(() => checkRecipient(name, replaced), /recipient/);
+  const duplicate = page.replace('</form>', '<input type="hidden" name="access_key" value="' + other + '"></form>');
+  assert.throws(() => checkRecipient(name, duplicate), /recipient/);
+  const text = checkRecipient(name, page + other);
+  assert.ok(privateContent.some(pattern => pattern.test(text)));
 });

@@ -6,6 +6,23 @@ const root = fs.realpathSync(path.resolve(__dirname, '..'));
 const origin = 'https://www.handybiz.pl';
 const publicDocs = ['robots.txt', 'sitemap.xml', 'llms.txt', 'og-image.png'];
 const media = /\.(?:png|jpe?g|webp|svg|mp4|woff2?)$/i;
+const inquiryPages = ['index.html', 'kontakt.html', 'bezplatna-konsultacja.html'];
+const submissionUrl = 'https://api.web3forms.com/submit';
+// Pin the public Web3Forms recipient. All other identifiers still go through the private content scan.
+const recipientHash = 'd377e655ea2dabbd46f5e29f4678dd91f4312bb22b0757e38439273775bc0f8f';
+
+function checkRecipient(name, html) {
+  if (!inquiryPages.includes(name)) return html;
+  const forms = [...html.matchAll(/<form\b([^>]*)>([^]*?)<\/form>/gi)];
+  const [, attributes = '', fields = ''] = forms[0] || [];
+  const input = fields.match(/<input type="hidden" name="access_key" value="([a-f0-9-]{36})">/i);
+  if (forms.length !== 1 || !attributes.includes('data-inquiry-form method="post" action="' + submissionUrl + '"') ||
+      !input || createHash('sha256').update(input[1]).digest('hex') !== recipientHash ||
+      (html.match(/\bname=["']access_key["']/gi) || []).length !== 1) {
+    throw new Error('Review Web3Forms recipient in ' + name);
+  }
+  return html.replace(input[0], '');
+}
 
 // Fail the build without printing the matching content.
 const privateContent = [
@@ -47,8 +64,8 @@ function validatePage(name, html, titles, descriptions) {
   if (page?.url !== expected || page.description !== description || page.name !== title) {
     throw new Error('Missing page entity in ' + name);
   }
-  if (/\son\w+\s*=\s*["']|(?:src|href)=["']\s*javascript:|<input[^>]+name=["']access_key/i.test(html)) {
-    throw new Error('Review executable markup or embedded form identifiers in ' + name);
+  if (/\son\w+\s*=\s*["']|(?:src|href)=["']\s*javascript:/i.test(html)) {
+    throw new Error('Review executable markup in ' + name);
   }
 }
 
@@ -63,7 +80,7 @@ function publicFiles() {
     }
     pages.add(page);
   }
-  if (!pages.has('index.html')) throw new Error('The sitemap must include the home page');
+  if (inquiryPages.some(name => !pages.has(name))) throw new Error('Missing inquiry page in sitemap');
   const files = new Set([...pages, ...publicDocs]);
   const titles = new Set();
   const descriptions = new Set();
@@ -85,7 +102,7 @@ function publicFiles() {
     if (!source.startsWith(root + path.sep) || !fs.statSync(source).isFile()) throw new Error('Invalid public file: ' + name);
     if (!/\.(?:html|css|js|xml|txt|svg)$/.test(name)) continue;
     const raw = fs.readFileSync(source, 'utf8');
-    const text = name.endsWith('.svg') ? raw.replace(/data:image\/[\w.+-]+;base64,[\w+/=\s]+/g, '') : raw;
+    const text = name.endsWith('.svg') ? raw.replace(/data:image\/[\w.+-]+;base64,[\w+/=\s]+/g, '') : checkRecipient(name, raw);
     if (privateContent.some(pattern => pattern.test(text))) throw new Error('Review possible private content in ' + name);
     if (!/\.(?:html|css)$/.test(name)) continue;
     const content = raw.replace(/<!--[^]*?-->/g, '').replace(/\/\*[^]*?\*\//g, '');
@@ -105,9 +122,6 @@ function publicFiles() {
 }
 
 function buildSite() {
-  if (process.env.VERCEL_ENV === 'production' && !require('../api/form-config.js').getFormId()) {
-    throw new Error('Set WEB3FORMS_ACCESS_KEY in Vercel before publishing');
-  }
   const files = publicFiles();
   const versions = new Map();
   for (const file of files) {
@@ -139,5 +153,5 @@ function buildSite() {
   return output;
 }
 
-module.exports = { buildSite, publicFiles, privateContent };
+module.exports = { buildSite, publicFiles, privateContent, checkRecipient };
 if (require.main === module) buildSite();

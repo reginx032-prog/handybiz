@@ -1,9 +1,6 @@
 /*
 !/.vercelignore
 !/vercel.json
-!/api/
-/api/*
-!/api/form-config.js
 !/tools/
 /tools/*
 !/tools/build-site.cjs

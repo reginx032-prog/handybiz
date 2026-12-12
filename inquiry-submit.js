@@ -129,17 +129,11 @@
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 20000);
       try {
-        const config = await fetch(form.action, {
-          cache: 'no-store',
-          headers: { Accept: 'application/json' },
-          signal: controller.signal,
-        });
-        if (!config.ok) throw new Error('Form configuration unavailable');
-        const { formId } = await config.json();
-        if (!formId) throw new Error('Missing form ID');
-        data.set('access_key', formId);
-        const response = await fetch('https://api.web3forms.com/submit', {
+        if (!data.get('access_key')) throw new Error('Missing form ID');
+        const response = await fetch(form.action, {
           method: 'POST',
+          credentials: 'omit',
+          redirect: 'error',
           body: JSON.stringify(Object.fromEntries(data)),
           headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
           signal: controller.signal,

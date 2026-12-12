@@ -1,6 +1,6 @@
 # HANDYBIZ
 
-Statyczne strony HTML, CSS i JavaScript oraz funkcja Vercel do konfiguracji formularzy. Podgląd i testy korzystają z Node.js 22 lub nowszego.
+Statyczne strony HTML, CSS i JavaScript. Podgląd i testy korzystają z Node.js 22 lub nowszego.
 
 ## Podgląd i publikacja
 
@@ -10,9 +10,8 @@ Statyczne strony HTML, CSS i JavaScript oraz funkcja Vercel do konfiguracji form
 
 ## Formularze
 
-- Trzy formularze wysyłają dane z przeglądarki bezpośrednio do Web3Forms. Konto dostawcy określa adres odbiorcy. Do funkcji `/api/form-config` trafia wyłącznie zapytanie GET o publiczny identyfikator. Funkcja nie odbiera danych klienta.
-- Zmienna środowiskowa `WEB3FORMS_ACCESS_KEY` przechowuje publiczny identyfikator Web3Forms. W Vercel ustaw ją w projekcie przed publikacją dla Production i osobno dla używanych środowisk podglądu. Brak poprawnego identyfikatora zatrzyma produkcyjny build. Przy zmianie wartości utwórz ponowne wdrożenie.
-- Lokalnie identyfikator czyta serwer podglądu z pomijanego przy publikacji pliku `.env.local`. Formularze wymagają podglądu HTTP. Samo otwarcie pliku HTML z dysku nie uruchamia funkcji. Nigdy nie przypisuj tej zmiennej prywatnego hasła ani tokenu do konta.
+- Formularze na stronie głównej, w kontakcie i na stronie konsultacji wysyłają dane z przeglądarki bezpośrednio do Web3Forms. Publikacja nie wymaga funkcji serwerowej ani zmiennych środowiskowych.
+- Pole `access_key` to [publiczny identyfikator odbiorcy Web3Forms](https://docs.web3forms.com/getting-started/troubleshooting). Nigdy nie umieszczaj w nim hasła ani prywatnego tokenu. Przy zmianie odbiorcy zaktualizuj pole we wszystkich trzech formularzach i skrót SHA-256 identyfikatora w `recipientHash` w pliku `tools/build-site.cjs`. Budowanie sprawdza poprawność odbiorcy i adresu wysyłki.
 - Filtry poczty tymczasowej, telefonu i ukryte pole chronią formularz w przeglądarce. Za filtrowanie zgłoszeń kierowanych wprost do Web3Forms odpowiada dostawca. Test dostarczenia poczty wymaga sprawdzenia skrzynki po wdrożeniu.
 
 ## Utrzymanie

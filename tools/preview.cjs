@@ -5,10 +5,7 @@ const path = require('node:path');
 const { pipeline } = require('node:stream');
 const { buildSite } = require('./build-site.cjs');
 const config = require('../vercel.json');
-const formConfig = require('../api/form-config.js');
 const root = buildSite();
-const envFile = path.join(__dirname, '..', '.env.local');
-if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8',
@@ -18,7 +15,6 @@ const types = {
 const headerRules = config.headers.map(rule => ({ match: new RegExp('^' + rule.source + '$'), headers: rule.headers }));
 
 const server = http.createServer(async (req, res) => {
-  if (req.url === '/api/form-config') return formConfig(req, res);
   if (!['GET', 'HEAD'].includes(req.method)) {
     res.writeHead(405, { Allow: 'GET, HEAD' }).end();
     return;

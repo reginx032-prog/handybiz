@@ -779,7 +779,8 @@
         <div class="contact-form-wrap">
           <h3 class="contact-form-heading">Opowiedz nam o swoim pomyśle</h3>
           <p class="contact-form-intro">Zostaw kontakt, a porozmawiamy o tym, czego potrzebuje Twoja firma.</p>
-          <form class="form" id="contact-form" data-inquiry-form method="post" action="/api/form-config">
+          <form class="form" id="contact-form" data-inquiry-form method="post" action="https://api.web3forms.com/submit">
+            <input type="hidden" name="access_key" value="d30bed6f-1722-4b09-8198-40f06390e389">
             <input type="hidden" name="subject" value="Nowe zgłoszenie HANDYBIZ">
             <input type="hidden" name="from_name" value="HANDYBIZ Website">
 
@@ -909,7 +910,7 @@
 <script src="site-offer-menu.js?v=cost-link"></script>
 <script src="inquiry-draft.js"></script>
 <script src="inquiry-email-domains.js"></script>
-<script src="inquiry-submit.js?v=config"></script>
+<script src="inquiry-submit.js?v=direct"></script>
 <script src="handybiz-background.js"></script>
 <script src="site-translations.js"></script>
 <script src="home.js?v=shared-i18n"></script>
