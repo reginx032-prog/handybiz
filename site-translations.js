@@ -8,7 +8,7 @@ const handybizTranslations = {
   "Partner biznesowy i wsparcie IT": "Business partnership and IT support",
   "Policz koszt ręcznej pracy w Twojej firmie": "Calculate the cost of manual work in your business",
   "Partner biznesowy i wsparcie": "Business partner and support",
-  "Ile marży Ci ucieka?": "How much of your margin is slipping away?",
+  "Ile Twojej marży zjada ręczna obsługa zleceń?": "How much of your margin goes on manual admin?",
   "Agenci AI dla Twojej firmy": "AI agents for your business",
   "Obsłuż więcej spraw bez kolejnego etatu": "Get more done without adding to your payroll",
   "Czas odzyskany dzięki AI może być wart": "The time you save with AI could be worth",
