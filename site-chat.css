@@ -30,6 +30,8 @@ body:has(.talk-dialog[open]) #hb-chat-launch { visibility: hidden; }
   outline-offset: 3px;
 }
 html:has(#hb-chat[open]) { overflow: hidden; }
+/* Keep sticky sections anchored to the viewport while scrolling is locked. */
+body:has(#hb-chat[open]) { overflow: clip visible; }
 #hb-chat {
   --pad: 22px;
   width: min(406px, calc(100vw - var(--edge) * 2));
@@ -45,7 +47,7 @@ html:has(#hb-chat[open]) { overflow: hidden; }
   overflow: hidden;
   color-scheme: dark;
 }
-#hb-chat::backdrop { background: #0004; }
+#hb-chat::backdrop { background: transparent; }
 #hb-chat[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 #hb-chat :is(button, a, input) { font: inherit; letter-spacing: inherit; color: inherit; }
 #hb-chat button { border: 0; background: none; }

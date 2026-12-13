@@ -478,6 +478,77 @@ test('Asystent kończy rozmowę bez kolejnych zachęt, a po nowym pytaniu wraca 
   assert.notEqual(ask('Nie wiem, od czego zacząć').state.intent, 'end');
 });
 
+test('Krótkie dopytania rozwijają temat, a odmowa nie uruchamia sprzedaży', async () => {
+  const { createAssistant } = await import('../chat-answers.js');
+  const ask = createAssistant(chatKnowledge(publicFiles()));
+  let state = ask('Dzień dobry').state;
+  const distinct = new Set();
+  for (const prompt of ['Czemu?', 'Dlaczego?', 'Po co?', 'Nie łapię', 'Prościej']) {
+    const reply = ask(prompt, state);
+    assert.ok(!reply.handoff && !reply.calculator);
+    assert.ok(!distinct.has(reply.text), prompt);
+    distinct.add(reply.text);
+    state = reply.state;
+  }
+  for (const prompt of ['Nie będę nic wybierać', 'Mogę nie chcieć', 'Odczep się', 'Nie kumasz, że nie chcę?']) {
+    const reply = ask(prompt, state);
+    assert.ok(reply.quiet && !reply.handoff && !reply.url && !reply.calculator);
+    assert.deepEqual(reply.options, []);
+    assert.equal(ask('Sklep B2B', reply.state).key, 'shop');
+  }
+  assert.equal(ask('Wciąż piszesz to samo').state.intent, 'feedback');
+  assert.equal(ask('Jak to nie odnajdujesz?').state.intent, 'limits');
+  assert.equal(ask('Nie wiem, o co tu chodzi', state).quiet, true);
+});
+
+test('Asystent pokazuje zastosowanie agenta i rozróżnia zadania w kolejnych pytaniach', async () => {
+  const { createAssistant } = await import('../chat-answers.js');
+  const ask = createAssistant(chatKnowledge(publicFiles()));
+  for (const prompt of ['Po co nam agenci?', 'Do czego sa te agenty?', 'Co mi da agent AI?']) {
+    const benefit = ask(prompt);
+    assert.equal(benefit.state.intent, 'benefit');
+    assert.match(benefit.text, /więcej czasu/);
+    const call = ask('Chodzi o telefony', benefit.state);
+    assert.match(call.url, /#agent-tomasz$/);
+    const weekend = ask('W weekend?', call.state);
+    const sms = ask('SMS?', weekend.state);
+    assert.match(sms.text, /SMS/);
+    assert.notEqual(sms.text, weekend.text);
+    assert.equal(ask('Ile?', sms.state).state.intent, 'price');
+    const mail = ask('Raczej maile', benefit.state);
+    assert.match(mail.url, /#agent-ewa$/);
+    assert.match(ask('Mogę zatwierdzać?', mail.state).text, /wersje robocze/);
+    assert.equal(ask('Zamówienia', mail.state).key, 'systems');
+  }
+});
+
+test('Niepewność, zgłoszenia i sprawy prywatne mają osobne ścieżki', async () => {
+  const { createAssistant } = await import('../chat-answers.js');
+  const ask = createAssistant(chatKnowledge(publicFiles()));
+  const unsure = ask('Jeszcze nie wiem', ask('Cześć').state);
+  assert.match(unsure.text, /system dopasowany/);
+  assert.equal(unsure.calculator.url, 'kalkulator-kosztow.html#kalkulator');
+  assert.ok(!ask('Nie wiem', unsure.state).calculator);
+  for (const prompt of ['Bez działalności', 'Jestem osobą prywatną', 'Nie prowadzę firmy']) {
+    const reply = ask(prompt, unsure.state);
+    assert.match(reply.text, /B2B/);
+    assert.match(reply.text, /hello@handybiz\.pl/);
+    assert.ok(reply.quiet && !reply.calculator);
+  }
+  const issue = ask('Chciałabym coś zgłosić');
+  assert.equal(issue.state.intent, 'report');
+  assert.match(ask('Nic takiego', issue.state).text, /Streszczam/);
+  assert.equal(ask('Błąd na stronie', issue.state).handoff, true);
+  const copy = ask('Czy coś kopiujecie?');
+  assert.equal(copy.state.intent, 'copy');
+  assert.match(ask('Ten czat', copy.state).text, /Nie zapisujemy/);
+  assert.equal(ask('Dane', copy.state).key, 'privacy');
+  assert.equal(ask('Wygląd stron', copy.state).key, 'web');
+  for (const reply of [unsure, issue, copy, ask('Sprzedaż'), ask('O co mogę zapytać?')]) {
+    for (const option of reply.options) assert.notEqual(ask(option, reply.state).state.intent, 'unknown', option);
+  }
+});
+
 test('Reguły publikacji przekierowują duplikat strony i rozróżniają wersje plików', () => {
   const { headers, redirects } = require('../vercel.json');
   assert.deepEqual(redirects.find(rule => rule.source === '/index.html'),
