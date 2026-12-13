@@ -72,8 +72,11 @@ function cleanQuestion(text) {
     if (vocabulary.includes(word)) return word;
     const matches = vocabulary.filter(target => oneTypo(word, target));
     return matches.length === 1 ? matches[0] : word;
-  }).replace(/^(?:hej|czesc|dzien dobry|witam|siema|halo|dobry wieczor) /, '');
+  });
 }
+const greeting = /^(?:hej+|hejka|hejko|hejo|hejcia|czesc|siema+|siemka|siemanko|siemano|elo+|eluwina|yo+|jo+|witaj|witam|witajcie|dzien dobry|dobry wieczor|ha+l+o+|hello|hi|hey|hola)\b/;
+const greetingOnly = /^(?:jestes|(?:czy )?(?:jest (?:tam |tu )?ktos|ktos (?:tu |tam )?jest)|co tam|co slychac|jak sie masz|co u ciebie)$/;
+const greetingRepair = /\b(?:witam sie|(?:przy)?wital[ae]m sie|(?:tylko )?(?:sie )?(?:witam|przywital[ae]m|przywitac)(?: sie)? (?:z toba|z wami)|chc(?:e|ial[ae]m) (?:tylko )?(?:sie )?przywitac|to (?:bylo )?(?:tylko )?powitanie)\b/;
 
 const signals = {
   savings: /\b(kalkulator|oszczed|zaoszczed|odzysk|etat|calculator|saving)/,
@@ -231,7 +234,9 @@ const noBusiness = /\b(?:nie (?:mam|posiadam|prowadze|prowadzimy|mamy|posiadamy)
 const unsure = /^(?:ja |sam |sama |jeszcze |w sumie |na razie |tego |nic )*(?:nie ?wiem|nie mam (?:pojecia|pomyslu)|nie jestem pew(?:ien|na|ny)|trudno powiedziec|ciezko powiedziec|nw|nwm|idk|i don t know|not sure)(?: jeszcze| co| sam| sama| czego| czego chce| czego potrzebuje| o co| o co (?:za)?pytac| od czego zaczac| co wybrac| co napisac| na razie| tak naprawde)?$/;
 const simpler = /^(?:ja |tego |dalej |nadal |nic |wciaz )*(?:nie (?:rozumiem|kumam|lapie|ogarniam|czaje|czai[me]|zrozumial[ae]m)(?: tego| nic| cie| co (?:piszesz|mowisz))?|(?:nie (?:wiem|rozumiem|kumam|czaje) )?o co (?:ci |tu |w tym )?chodzi|co masz na mysli|jak to rozumiec|prosciej|po ludzku|(?:powiedz|wyjasnij|napisz|wytlumacz) (?:mi )?(?:to )?(?:prosciej|po ludzku|jeszcze raz)|co to znaczy)$/;
 const giveExample = /^(?:(?:pokaz|podaj|daj|prosze o) (?:mi )?)?(?:jakis |konkretny )?(?:przyklad\w*|np|na przyklad|jak to|jak konkretnie|co konkretnie|co dokladnie|jak to dziala|jak to wyglada|pokaz|jak|wiecej|dalej|rozwin|tak|jasne|prosze)$/;
-const whyOnly = /^(?:(?:po co|dlaczego|czemu|po jaka cholere)(?: mi| nam| to| jest| w ogole| tak| wszystko| pytasz| mam| robic| niby)*|jaki (?:to )?ma sens|co mi to da|co z tego|co mi po tym|why)$/;
+const whyOnly = /^(?:jaki (?:to )?ma sens|co mi to da|co z tego|co mi po tym|why)$/;
+const whyQuestion = /\b(?:po co|dlaczego|czemu|po jaka cholere)\b(.*)$/;
+const genericAction = /^(?: (?:mi|mnie|nam|to|tego|ty|ja|jest|w ogole|tak|wszystko|pytasz|mam|mamy|musze|musimy|niby|wlasciwie|robic|zrobic|liczyc|policzyc|sprawdzac|sprawdzic|dajesz|podajesz|wysylasz|podsylasz|proponujesz|pokazujesz|polecasz|mowisz|piszesz|ten|ta|link|adres|akurat|teraz|dalej))*$/;
 
 function aside(intent, text) {
   return { intent, text, quiet: true, options: [] };
@@ -370,7 +375,11 @@ export function createAssistant(entries, english = false) {
     return { text, intent: 'task', options: taskChoices, quiet: true };
   }
   function undecided(state) {
-    if (state.intent === 'unsure' || state.intent === 'end') {
+    if (state.key === 'contact' && state.intent !== 'contactPause') {
+      return { ...aside('contactPause', copy('W porządku, nie musisz teraz pisać. Jeśli zastanawiasz się, od czego zacząć, wystarczy jedno zdanie o tym, czego potrzebujesz.',
+        'No rush. If you’re unsure what to write, a sentence about what you need is enough.')), key: 'contact', topic: state.topic };
+    }
+    if (['unsure', 'contactPause', 'end', 'idle', 'limits', 'feedback', 'free'].includes(state.intent)) {
       return { intent: 'end', quiet: true, options: [], text: copy('Jasne, nie ma pośpiechu. Jeśli coś Cię zaciekawi, pytaj śmiało.', 'No rush. Feel free to ask whenever you like.') };
     }
     return { intent: 'unsure', quiet: true, calculator: true, options: english ? ['Services'] : ['Pokaż przykład', 'Jak użyć kalkulatora?'],
@@ -479,14 +488,17 @@ export function createAssistant(entries, english = false) {
     if (state.intent === 'skeptical' || state.intent === 'test') return aside('idle', 'To po prostu skrót do informacji na stronie. Korzystasz, kiedy masz na to ochotę.');
     if (state.intent === 'idle') return aside('end', 'Nie musisz nic robić. Możesz wrócić z pytaniem, kiedy chcesz.');
     if (state.intent === 'end') return { ...aside('end', state.step === 1 ? 'Rozumiem, zostawmy to.' : 'Nie będę Cię namawiać.'), step: state.step === 1 ? 2 : 1 };
-    if (state.intent === 'calculator-purpose') return { ...explainSavings('pokaz przyklad', state), intent: 'illustration' };
+    if (state.intent === 'calculator-purpose') return aside('illustration', explainSavings('pokaz przyklad', state).text);
     if (state.intent === 'guide') return aside('illustration',
-      'Na przykład możesz od razu zapytać, czy agent odbierze telefon w sobotę. Tak, może odbierać połączenia w weekendy i święta.');
-    if (state.intent === 'illustration') return aside('idle',
-      'Chodzi tylko o oszczędność czasu. Ty pytasz, a ja szukam krótkiej odpowiedzi na stronie. Jeśli teraz niczego nie szukasz, też w porządku.');
+      'Żeby oszczędzić Ci szukania. Na przykład od razu mogę Ci powiedzieć, że agent telefoniczny może odbierać połączenia także w weekendy.');
+    if (state.intent === 'illustration') return aside('clarifyPurpose',
+      'Chyba mówię o czymś innym, niż masz na myśli. O co konkretnie pytasz? Wystarczy jedno słowo, np. „agent” albo „kalkulator”.');
+    if (state.intent === 'clarifyPurpose') return aside('idle',
+      'Rozumiem, że pytasz o cel. Brakuje mi tylko informacji, czego to dotyczy. Nie chcę zgadywać.');
     if (state.intent === 'feedback' || state.intent === 'clarify') return aside('guide',
       'Pytam, żeby lepiej zrozumieć, czego potrzebujesz. Wystarczy napisać to po swojemu.');
-    if (state.intent === 'unsure') return explainSavings('po co kalkulator', state);
+    if (state.intent === 'unsure' || state.key === 'savings') return aside('calculator-purpose',
+      'Żeby przed wydaniem pieniędzy sprawdzić, czy zaoszczędzony czas jest wart więcej niż wdrożenie i obsługa. Jeśli zadanie zajmuje kilka minut w miesiącu, automatyzacja może się nie opłacać.');
     if (state.intent === 'report') return { intent: 'feedback', quiet: true, options: [],
       text: 'Chcę podpowiedzieć, gdzie najlepiej zgłosić sprawę. Jeśli to tylko próba, wszystko w porządku.' };
     if (state.intent === 'example' && state.task) {
@@ -512,9 +524,8 @@ export function createAssistant(entries, english = false) {
     if (state.intent === 'form-purpose') return aside('idle', 'Zespół może odpowiedzieć na konkretną sprawę dopiero po otrzymaniu wiadomości. Ten czat nie przekazuje rozmowy dalej.');
     if (state.intent === 'meeting-purpose') return aside('idle', 'Żeby przed podjęciem decyzji poznać zakres prac i koszt. Jeśli na razie tylko zbierasz informacje, nie musisz umawiać spotkania.');
     if (state.intent === 'price-purpose') return aside('idle', 'Jednej firmie wystarczy prosty formularz, a inna chce połączyć go z magazynem i sprzedażą. To różny zakres pracy, stąd różne ceny.');
-    if (state.key === 'contact' || state.intent === 'issue') {
-      return { ...formHelp(state, false), intent: 'form-purpose', text: 'Formularz pozwala przekazać pytanie bezpośrednio zespołowi i podać adres do odpowiedzi. Jeśli wolisz, możesz też napisać na hello@handybiz.pl.' };
-    }
+    if (state.key === 'contact' || state.intent === 'issue') return aside('form-purpose',
+      'Podałem kontakt, żeby można było zapytać zespół o szczegóły, których nie ma na stronie. Nic nie musisz wysyłać.');
     if (state.key === 'meeting') {
       return { ...result('meeting', 'Żeby ocenić, co warto usprawnić w Twojej firmie i ile to może kosztować. Na pierwszą rozmowę wystarczy jeden przykład zadania, które zabiera Ci czas. To bezpłatne spotkanie, bez zobowiązań.'), intent: 'meeting-purpose',
         calculator: true, options: ['Jak przygotować się do rozmowy?'] };
@@ -537,9 +548,7 @@ export function createAssistant(entries, english = false) {
     };
     if (benefits[state.key]) return { ...result(state.key, benefits[state.key]), intent: 'benefit', calculator: true,
       options: [nextQuestion[state.key], labelForQuote(state.key)] };
-    if (state.key === 'savings') return { ...explainSavings('po co to jest', state), intent: 'calculator-purpose' };
-    return { intent: 'guide', quiet: true, options: ['Pokaż przykład', 'Poznaj ofertę'],
-      text: 'Żeby łatwiej było Ci sprawdzić, czy możemy pomóc, bez przeglądania całej strony. Mogę pokazać, jak usprawnić jedno codzienne zadanie.' };
+    return aside('guide', 'Jeśli pytasz o ten czat, pomagam szybko znaleźć odpowiedź na stronie. Chodzi Ci o sam czat czy o którąś z usług?');
   }
   function clarifySubject(state) {
     const choices = english ? ['AI agents', 'ERP and CRM', 'Web and mobile apps']
@@ -552,7 +561,7 @@ export function createAssistant(entries, english = false) {
   }
   function plainAnswer(state) {
     if (state.intent === 'outcome') return aside('feedback', 'Która część jest niejasna? Napisz, o co chodzi, a spróbuję wyjaśnić to inaczej.');
-    if (['idle', 'illustration', 'free', 'skeptical', 'feedback', 'test'].includes(state.intent)) {
+    if (['idle', 'illustration', 'clarifyPurpose', 'free', 'skeptical', 'feedback', 'test'].includes(state.intent)) {
       return aside('explain', 'Mówiąc prościej, to czat o usługach HANDYBIZ. Możesz tu zadać pytanie tak, jak w zwykłej rozmowie.');
     }
     if (state.intent === 'explain') return aside('free', 'Na przykład pytasz „Co robicie?”, a ja krótko opisuję nasze usługi. Tyle wystarczy.');
@@ -572,6 +581,30 @@ export function createAssistant(entries, english = false) {
     return chooseTask(state);
   }
   function smallTalk(brief, state) {
+    if (/\b(?:zasmiej|smiej(?:esz)? sie|posmiej|smieszne|rozbawil|haha|hehe)\w*\b/.test(brief) && !/\bzart/.test(brief)) {
+      return aside('laugh', state.intent === 'joke' ? 'Haha, jasne 😄 Za poważnie do tego podszedłem.' : 'Haha 😄 Dobra, trochę luzu też się przyda.');
+    }
+    if (/\b(?:zart(?:owal[ae]m|uje|ujemy|y|em|u|obliwie)?|zarcik\w*|dla jaj|dla beki|nie zalapal\w*|nabieram cie)\b/.test(brief)) {
+      return aside('joke', state.intent === 'team' ? 'Teraz łapię 😄 A ja już chciałem rozpisywać zadania całemu zespołowi.' : 'Teraz łapię, to był żart 😄');
+    }
+    if (/^(?:sam |sama |sobie |sam sobie |juz sobie )?(?:wyjasniaj|tlumacz|opowiadaj|gadaj|wybieraj|pisz)(?: sobie| dalej| sam| sama)*$/.test(brief)) {
+      return aside('idle', 'Jasne, odpuszczam. Jeśli zechcesz wrócić do tematu, jestem tutaj.');
+    }
+    if (/\bnie (?:znasz|masz|potrafisz podac|umiesz podac) (?:tej |na to |zadnej )?odpowiedzi\b|(?:^| )(?:nie wiesz|nie umiesz odpowiedziec|nie potrafisz odpowiedziec)(?: tego| nic| na to| jak odpowiedziec)?$/.test(brief)) {
+      if (state.key === 'savings' || state.intent === 'calculator-purpose') {
+        return aside('limits', 'Nie znam Twoich kosztów ani czasu, jaki zajmuje to zadanie. Bez tych liczb nie wiem, czy u Ciebie to się opłaci.');
+      }
+      return aside('limits', state.intent === 'limits'
+        ? 'Nie mam nic więcej do dodania w tej sprawie.'
+        : 'Nie udało mi się odpowiedzieć. Mogę wyjaśnić tylko to, co jest na stronie HANDYBIZ. Nie chcę zgadywać.');
+    }
+    if (/^(?:(?:chyba|jednak|raczej|wiec|czyli|tutaj|tu|tej odpowiedzi|odpowiedzi|jej|tego) )*nie znajde(?: tu| tutaj| tego| jej| nic| na tej stronie| u was| odpowiedzi| na to)*$/.test(brief)) {
+      return aside('offerContact', 'Możliwe, że tej informacji nie ma na stronie. Jeśli chcesz, mogę podać kontakt do zespołu.');
+    }
+    if ((state.intent === 'offerContact' && /^(?:tak|prosze|podaj|daj|poprosze|jasne|pokaz)(?: kontakt)?$/.test(brief))
+        || /^(?:(?:daj|podaj|poprosze|prosze o|macie|masz|jakis|mi|moze) )*kontakt(?: do (?:was|zespolu|firmy))?$/.test(brief)) {
+      return { ...result('contact', 'Napisz na hello@handybiz.pl albo skorzystaj z formularza pod polem wiadomości.'), handoff: true, options: [] };
+    }
     if (/\b(?:moge (?:tez )?nie chciec|nie mam ochoty|nie musze chciec|nie (?:rozumiesz|kumasz|czaisz).*\bnie chce\b|nie namawiaj|nie naciskaj|nie jestem zainteresowan\w*)/.test(brief)) {
       return aside('end', 'Rozumiem, masz do tego pełne prawo. Nie będę Cię namawiać.');
     }
@@ -600,25 +633,82 @@ export function createAssistant(entries, english = false) {
       return aside('feedback', 'Chyba nie trafiłem z odpowiedzią. Co chcesz ustalić? Jeśli wolisz zapytać kogoś z zespołu, napisz na hello@handybiz.pl.');
     }
   }
+  function workGoal(brief, state) {
+    const team = /\b(?:pracownik\w*|zaloge|zespol\w*|ludzi|kadry|etaty|personel)\b/.test(brief);
+    if (/\b(?:zwolnic|zwalniac|wyrzucic|wywalic|zredukowac|zastapic|pozbyc sie)\b/.test(brief)
+        && (team || /\b(?:ich|go|ja|zatrudnienie|czesc zalogi)\b/.test(brief) && ['team', 'joke', 'laugh'].includes(state.intent))) {
+      return { intent: 'staffing', quiet: true, options: taskChoices,
+        text: 'Mogę pomóc ocenić, które zadania da się zautomatyzować. Samo odzyskanie kilku godzin nie oznacza, że można zrezygnować z etatu. Co Twój zespół robi codziennie?' };
+    }
+    if (/^(?:(?:moi|nasi|moj|nasz|o|chodzi mi o|to sa|glownie|wlasnie) )*(?:pracownicy|pracownik\w*|zespol|personel|ludzie|zaloga|kadry)$/.test(brief)) {
+      return { intent: 'team', quiet: true, options: ['Odciążyć zespół', 'Podział pracy', 'Koszt pracy'],
+        text: state.intent === 'suggestion'
+          ? 'Czyli na maile odpisuje zespół. Co jest dla Ciebie ważniejsze? Mniej czasu na odpisywanie, lepszy podział zadań czy sprawdzenie kosztów pracy?'
+          : 'Co masz na myśli? Chcesz odciążyć pracowników, lepiej podzielić zadania czy sprawdzić, ile kosztuje Was powtarzalna praca?' };
+    }
+    if (state.intent === 'team') {
+      if (/odciaz|pierwsz|mniej (?:pracy|czasu)/.test(brief)) return chooseTask(state);
+      if (/podzial|podzielic|organizacj|drugie|grafik/.test(brief)) return {
+        ...result('apps', 'W jednej aplikacji biuro może przydzielać zlecenia, a pracownicy aktualizować je na telefonie. Wszyscy widzą, jak idzie praca.'),
+        options: ['Czy aplikacja działa bez internetu?', 'Czy można połączyć aplikację z CRM?']
+      };
+      if (/koszt\w* pracy|trzecie|ile kosztuje praca/.test(brief)) return explainSavings('kalkulator', state);
+    }
+    if (/^(?:zaczynamy|zaczynaj|zacznijmy|zaczynam|mozemy zaczac|jedziemy|dawaj|dawajmy|dzialamy|do dziela|lecimy|sprobujmy|od czego zaczac)$/.test(brief)) {
+      return chooseTask(state);
+    }
+    const recommends = /^(?:ty )?co (?:mi )?(?:proponujesz|doradzasz|polecasz|mozesz mi zaproponowac)$/.test(brief);
+    if (recommends || (/\b(?:zaproponuj|podpowiedz|wymysl|zaproponujesz|podsun)\b/.test(brief)
+        && /(?:cos(?: innego)?|jakis pomysl|przyklad|jakas opcje|rozwiazanie|od czego zaczac|ty|mi|zaproponuj|podpowiedz)$/.test(brief))) {
+      if (state.intent === 'example' || state.intent === 'suggestion') return taskExample(state.task === 'calls' ? 'orders' : 'calls');
+      return { intent: 'suggestion', key: 'ai', topic: services.ai[3], task: 'mail', quiet: true,
+        text: 'Zacznijmy od poczty. Jeśli klienci często pytają o to samo, agent może przygotować odpowiedzi do zatwierdzenia. Kto u Was odpisuje na takie wiadomości?',
+        options: ['Ja', 'Pracownicy', 'Inny przykład'] };
+    }
+    if (state.intent === 'suggestion') {
+      if (/^(?:ja|sam|sama|osobiscie|ja sam|ja sama)$/.test(brief)) return taskExample('mail');
+      if (/inn\w* przyklad|cos innego/.test(brief)) return taskExample('calls');
+    }
+  }
+  function purposeReply(brief, state) {
+    if (whyOnly.test(brief)) return why(state);
+    const question = brief.match(whyQuestion);
+    if (!question) return;
+    const action = question[1];
+    if (/\b(?:wybrac|wybierac|wybieram|klikac|kliknac|zaznaczac|zaznaczyc)\b/.test(action) && !identify(action)) {
+      return aside('free', 'Nie musisz nic wybierać. Przyciski to tylko przykłady pytań. Możesz napisać po swojemu.');
+    }
+    if (/\b(?:kontakt|formularz|mail|adres e mail)\b/.test(action)) return why({ key: 'contact' });
+    if (/\bkalkulator\w*/.test(action)) return why({ key: 'savings' });
+    if (genericAction.test(action)) return why(state);
+  }
   function shortReply(q, state) {
     // Drop conversational fillers only for these short turns, not for FAQ matching.
     const brief = q.replace(/^(?:(?:a|ale|no|dobra|ok|okej|wiec|to|wiesz|(?:ha|he)+|xd+) )+/, '');
     if (noBusiness.test(q) || /^(?:prywatnie|jako osoba prywatna|dla osoby prywatnej|dla siebie|bez firmy)$/.test(brief)) return privateEnquiry(state);
     if (unsure.test(brief)) return undecided(state);
-    if (whyOnly.test(brief)) return why(state);
-    if (english) return;
+    if (english) return whyOnly.test(brief) ? why(state) : undefined;
+    const reason = purposeReply(brief, state);
+    if (reason) return reason;
+    if (['guide', 'illustration', 'clarifyPurpose', 'idle'].includes(state.intent)) {
+      const subject = brief.replace(/^(?:o |chodzi (?:mi )?o |pytam o |ten |sam )+/, '');
+      if (/^(?:czat|chat|bot|asystent|ciebie)$/.test(subject)) return aside('illustration',
+        'Streszczam ofertę HANDYBIZ i odpowiadam na podstawowe pytania. Nie musisz przeglądać każdej podstrony.');
+      if (/^(?:ofert[ae]|uslug\w*|wasze uslugi)$/.test(subject)) return overview;
+      if (/^(?:agenci|agent\w*|ai|automatyzacja|system\w*|crm|erp|kalkulator)(?: ai)?$/.test(subject)) return why({ key: identify(subject) });
+    }
     const asideReply = smallTalk(brief, state);
     if (asideReply) return asideReply;
     if (/^(?:czy )?(?:ten |wasz )?(?:chat|czat|bot|asystent) (?:tu )?dziala$|^(?:czy )?dziala (?:ten )?(?:chat|czat|bot|asystent)$/.test(brief)) {
       return aside('explain', 'Tak, jestem tutaj. Możesz zapytać mnie o usługi HANDYBIZ. Co chcesz sprawdzić?');
     }
-    const issue = report(brief, state) || copying(brief, state);
+    const issue = report(brief, state) || copying(brief, state) || workGoal(brief, state);
     if (issue) return issue;
     if (state.intent === 'individual') {
       if (/^(?:co to (?:jest )?|co znaczy )?b2b$/.test(brief)) return aside('individual', 'B2B oznacza współpracę między firmami. Jeśli piszesz prywatnie, możesz opisać swoją sprawę na hello@handybiz.pl.');
       if (/^(?:jak|gdzie|co (?:mam )?(?:napisac|podac)|na jaki (?:adres|mail)|jaki (?:adres|mail)|e ?mail|co dalej|jak to wyglada)$/.test(brief)) return privateEnquiry(state);
     }
-    if (/^(?:o co (?:cie |sie )?(?:mam |moge |mozna |warto |mam sie )?(?:za|s)?pytac|co (?:mam |moge )?(?:napisac|spytac|wybrac)|jakie pytania|(?:ty )?co (?:mi )?(?:proponujesz|doradzasz|polecasz)|co mozesz mi zaproponowac)$/.test(brief)) {
+    if (/^(?:o co (?:cie |sie )?(?:mam |moge |mozna |warto |mam sie )?(?:za|s)?pytac|co (?:mam |moge )?(?:napisac|spytac|wybrac)|jakie pytania)$/.test(brief)) {
       return { intent: 'ideas', quiet: true, options: ['Po co mi agent AI?', 'Jak obliczyć oszczędności?', 'Jak wygląda pierwsza konsultacja?'],
         text: 'Możesz zapytać, jak szybciej odpowiadać klientom albo czy opłaca się zautomatyzować część pracy. Wybierz pytanie lub napisz, co chcesz osiągnąć.' };
     }
@@ -632,6 +722,7 @@ export function createAssistant(entries, english = false) {
       return plainAnswer(state);
     }
 
+    if (state.intent === 'sales' && /^(?:klienci|klientow|klient|drugie)$/.test(brief)) return chooseTask(state);
     if (/^(?:sprzedaz|klienci|klientow|klient|sprzedawac|wiecej klientow|chce wiecej klientow|zwiekszyc sprzedaz|pozyskiwanie klientow)$/.test(brief)) {
       return { intent: 'sales', quiet: true, text: 'Chcesz zdobyć więcej zapytań czy szybciej obsłużyć klientów, którzy już do Ciebie piszą i dzwonią?',
         options: ['Więcej zapytań', 'Obsługa klientów'] };
@@ -640,7 +731,7 @@ export function createAssistant(entries, english = false) {
       return { ...result('marketing', 'Możemy przygotować kampanię i sprawdzić, które reklamy przynoszą zapytania. Na stronie klient może od razu poprosić o wycenę.'),
         options: ['Jak wyceniacie prowadzenie marketingu?', 'Strony internetowe'] };
     }
-    if (/^obslug\w* klient\w*$/.test(brief) || state.intent === 'sales' && /^(?:to )?drugie$/.test(brief)) return chooseTask(state);
+    if (/^obslug\w* klient\w*$/.test(brief)) return chooseTask(state);
     const activity = brief.replace(/^(?:(?:chodzi (?:mi )?o|mysle o|najwiecej czasu zajmuje mi|glownie|chyba|raczej|bardziej|np|na przyklad|wybieram|chodzi o te) )+/, '');
     const task = Object.keys(tasks).find(id => tasks[id].match.test(activity));
     if (task) return taskExample(task);
@@ -666,19 +757,12 @@ export function createAssistant(entries, english = false) {
     if (isFarewell(q)) return farewell(state);
     const short = shortReply(q, state);
     if (short) return short;
-    if (/^(?:ha+l+o+|halo halo)$/.test(q)) {
-      return { intent: 'hello', text: copy('Halo, dzień dobry! W czym możemy pomóc?', 'Hello! How can we help?'),
-        options: [copy('Poznaj ofertę', 'Services'), name('savings'), name('meeting')] };
-    }
     if (/\b(?:skad|z jak\w* zrodl\w*|od kogo).*?(?:dan[eay]|informacj|wiadomosci|wiesz|wiedz|odpowiedz|moj (?:telefon|numer|mail))|zrodl\w* (?:dan|informacj|wiedzy)|czy (?:masz|macie) (?:moje )?dane\b|skad wiesz|na jakiej podstawie odpowiad|where .*information/.test(q)
       && !/trafiaj|przekaz|przechow|znajde|usuna|polityk/.test(q)) return dataSource();
     if (/\b(?:kim jestes\b|czy jestes\b|jestes (?:botem|robotem|czlowiekiem|prawdziw)|jak (?:masz na imie|sie nazywasz)|kto (?:tu )?odpowiada|kto pisze|z kim (?:pisze|rozmawiam)|czy (?:to )?bot|who are you)/.test(q)) {
       return { intent: 'help', quiet: true, options: prompts,
         text: copy('Jestem wirtualnym asystentem HANDYBIZ. Pomagam sprawdzić, co oferujemy, jak ustalamy ceny i gdzie policzyć oszczędności. Jeśli wolisz rozmowę z człowiekiem, napisz na hello@handybiz.pl.',
           'I’m the HANDYBIZ virtual assistant. I can explain our services, quotes and savings calculator. To talk to a person, email hello@handybiz.pl.') };
-    }
-    if (/^(?:hejka|hej|czesc|siema|witaj|witam|dzien dobry|dobry wieczor|jestes|(?:czy )?(?:jest (?:tam |tu )?ktos|ktos (?:tu |tam )?jest)|co tam|co slychac|jak sie masz|co u ciebie|hello|hi)$/.test(q)) {
-      return { text: copy('Cześć! Tu asystent HANDYBIZ. O co chcesz zapytać?', 'Hi! I’m the HANDYBIZ assistant. What would you like to know?'), intent: 'hello', options: [copy('Poznaj ofertę', 'Services'), name('savings'), name('meeting')] };
     }
     if (/^(?:mam (?:jeszcze )?pytanie|moge (?:o cos )?zapytac|chce zadac pytanie|mozna zapytac|mam sprawe|jest sprawa|pomozesz|dasz rade|chce porady)$/.test(q)) {
       return { intent: 'help', quiet: true, options: prompts, text: copy('Jasne, pytaj śmiało. Czego chcesz się dowiedzieć?', 'Of course. What would you like to know?') };
@@ -700,6 +784,18 @@ export function createAssistant(entries, english = false) {
       : result(key, prefix + card.text, card.url);
     return { ...reply, intent: 'price' };
   }
+  function sayHello(q, state) {
+    if (greetingRepair.test(q)) return aside('hello', copy('Cześć! Teraz rozumiem, to było powitanie. Miło Cię widzieć!', 'Hi! I see you were just saying hello. Nice to meet you!'));
+    if (state.intent === 'hello') {
+      const step = state.step === 1 ? 2 : 1;
+      return { ...aside('hello', step === 1 ? copy('Hej! Miło Cię widzieć.', 'Hey! Good to see you.') : copy('Siema! Jestem tutaj.', 'Hi again! I’m here.')), step };
+    }
+    const text = /^ha+l+o+/.test(q) ? 'Halo, dzień dobry! W czym możemy pomóc?'
+      : /^(?:elo|yo|jo|siem|hej)/.test(q) ? 'Hej! W czym mogę pomóc?'
+      : 'Cześć! Tu asystent HANDYBIZ. O co chcesz zapytać?';
+    return { intent: 'hello', text: copy(text, 'Hi! I’m the HANDYBIZ assistant. What would you like to know?'),
+      options: [copy('Poznaj ofertę', 'Services'), name('savings'), name('meeting')] };
+  }
   function answer(message, state) {
     const raw = norm(message.slice(0, 400));
     const context = state.key;
@@ -714,7 +810,12 @@ export function createAssistant(entries, english = false) {
         return fromCard(owner === 'web' && service === 'shop' ? 'shop' : owner, match);
       }
     }
-    const cleaned = cleanQuestion(raw);
+    const normalized = cleanQuestion(raw);
+    const cleaned = normalized.replace(greeting, '').trim()
+      .replace(/^.*\bpytam (?:sie )?(?=po co\b|czemu\b|dlaczego\b|ile koszt)/, '');
+    if (greetingRepair.test(normalized) || greetingOnly.test(cleaned) ||
+        (greeting.test(normalized) && (!cleaned || /^(?:panstwu|wszystkim|tam|ziom|bot|bocie|asystencie|ponownie|ci|wam)$/.test(cleaned) ||
+          greeting.test(cleaned) && !cleaned.includes(' ')))) return sayHello(normalized, state);
     const publishedPrice = price.test(cleaned) && pricingPage.test(cleaned);
     const q = publishedPrice ? cleaned.replace(pricingPage, '').replace(/\s+/g, ' ').trim() : cleaned;
     const tone = respondToTone(q, state);
@@ -777,7 +878,14 @@ export function createAssistant(entries, english = false) {
       return priced(quote || named);
     }
     if (chosen) return result(chosen);
-    if (priceOnly.test(q) && quoteKeys.includes(context) && !/abonament/.test(q)) return priced(context);
+    if (priceOnly.test(q) && quoteKeys.includes(context) && !/abonament/.test(q)) {
+      if (state.intent === 'price') {
+        return { ...result(context, copy('Nie mam konkretnej kwoty dla tego projektu. Po bezpłatnej rozmowie zespół przygotuje wycenę. Wystarczy opisać, czego potrzebujesz.',
+          'I don’t have a specific price for this project. The team can prepare a quote after a free consultation.')),
+          intent: 'quote-details', handoff: true, options: [] };
+      }
+      return priced(context);
+    }
     const service = identify(q, context);
     if (!service || /\b(gwarant|gwarancj|znizk|promokod|na jutro|wykonacie w|jezyk\w* programowania|guarantee|wyprobowac|okres probny|za darmo|wordpress|shopify|woocommerce|presta(shop)?\b|wix\b|siedzib|prywatny|numer konta|system (?:sloneczny|operacyjny)|\d+ (?:zl|pln|dni))/.test(q) && service !== 'meeting') return unknown;
     if (service === 'meeting' && /ile (?:czasu|trwa|potrwa)|jak dlugo/.test(q)) {

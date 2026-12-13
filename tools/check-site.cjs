@@ -501,6 +501,69 @@ test('Krótkie dopytania rozwijają temat, a odmowa nie uruchamia sprzedaży', a
   assert.equal(ask('Nie wiem, o co tu chodzi', state).quiet, true);
 });
 
+test('Luźne powitania i doprecyzowania nie przesłaniają właściwego pytania', async () => {
+  const { createAssistant } = await import('../chat-answers.js');
+  const ask = createAssistant(chatKnowledge(publicFiles()));
+  for (const word of ['Elo!', 'Yo', 'hejka', 'Siemanko', 'Dzień dobry']) {
+    const hello = ask(word);
+    assert.equal(hello.state.intent, 'hello');
+    assert.notEqual(ask(word, hello.state).text, hello.text);
+    assert.equal(ask(word + ', jaki koszt aplikacji?').key, 'apps');
+  }
+  assert.equal(ask('Chcę tylko się przywitać').state.intent, 'hello');
+  assert.equal(ask('Pytam, po co są agenci AI').state.intent, 'benefit');
+  const selection = ask('Czemu muszę klikać?');
+  assert.match(selection.text, /Nie musisz/);
+  assert.ok(selection.quiet && !selection.calculator);
+  const purpose = ask('A dlaczego?', ask('Czemu?').state);
+  const next = ask('Pytam, po co?', purpose.state);
+  assert.notEqual(next.text, purpose.text);
+  assert.equal(ask('O agenta', next.state).state.intent, 'benefit');
+});
+
+test('Odpowiedź o celu zależy od poprzedniego kroku rozmowy', async () => {
+  const { createAssistant } = await import('../chat-answers.js');
+  const ask = createAssistant(chatKnowledge(publicFiles()));
+  const missing = ask('Chyba nie znajdę tutaj odpowiedzi');
+  const contact = ask('Poproszę', missing.state);
+  assert.ok(contact.handoff);
+  assert.match(contact.text, /hello@handybiz\.pl/);
+  const unsure = ask('Nie wiem jeszcze', contact.state);
+  assert.ok(!unsure.calculator && unsure.quiet);
+  const reason = ask('Czemu mi to podajesz?', unsure.state);
+  assert.match(reason.text, /kontakt/);
+  assert.ok(reason.quiet && !reason.calculator && !reason.handoff);
+  const estimate = ask('Czy warto to wdrożyć?');
+  const compare = ask('Dlaczego mam to sprawdzić?', estimate.state);
+  assert.match(compare.text, /opłacać/);
+  assert.ok(!compare.url && !compare.calculator && compare.quiet);
+  assert.match(ask('Przecież nie wiesz', compare.state).text, /kosztów/);
+  assert.equal(ask('Nie znasz odpowiedzi').state.intent, 'limits');
+  assert.equal(ask('To sobie tłumacz').state.intent, 'idle');
+});
+
+test('Propozycje dla zespołu prowadzą do zadań, żarty nie uruchamiają wyceny', async () => {
+  const { createAssistant } = await import('../chat-answers.js');
+  const ask = createAssistant(chatKnowledge(publicFiles()));
+  const start = ask('Dobra, zacznijmy');
+  assert.equal(start.state.intent, 'task');
+  const idea = ask('Podpowiedz mi coś', start.state);
+  assert.equal(idea.state.intent, 'suggestion');
+  const team = ask('Nasi pracownicy', idea.state);
+  assert.equal(team.state.intent, 'team');
+  for (const reply of [start, idea, team]) {
+    for (const option of reply.options) assert.notEqual(ask(option, reply.state).state.intent, 'unknown', option);
+  }
+  const joke = ask('Żartowałam', team.state);
+  const laugh = ask('Pośmiejmy się', joke.state);
+  assert.equal(joke.state.intent, 'joke');
+  assert.equal(laugh.state.intent, 'laugh');
+  assert.ok(laugh.quiet && !laugh.handoff && !laugh.calculator);
+  assert.equal(ask('Chcę ich zwolnić', laugh.state).state.intent, 'staffing');
+  assert.equal(ask('Czy zastąpić pracowników?', team.state).state.intent, 'staffing');
+  assert.equal(ask('CRM', joke.state).key, 'systems');
+});
+
 test('Asystent pokazuje zastosowanie agenta i rozróżnia zadania w kolejnych pytaniach', async () => {
   const { createAssistant } = await import('../chat-answers.js');
   const ask = createAssistant(chatKnowledge(publicFiles()));
