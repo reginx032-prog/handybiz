@@ -67,13 +67,18 @@ body.offer-preview-open .offer-dropdown {
 .offer-menu-content a.offer-menu-card--ai {
   background: linear-gradient(110deg, #101314 4%, #0c1011 52%, #030707);
 }
-.offer-menu-content a.offer-menu-card--erp {
-  background-image:
-    linear-gradient(90deg, #101314 4%, rgba(16,19,20,.93) 31%, rgba(16,19,20,.18) 85%),
-    radial-gradient(ellipse 15% 20% at 95% 90%, #010403 68%, transparent),
-    url('assets/videos/automation-poster.jpg');
-  background-size: cover;
-  background-position: center;
+.offer-menu-video {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 14%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 35% 65%;
+  background: url('assets/videos/automation-3d-menu.webp') 35% 65% / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,.24) 32%, #000 62%);
+  pointer-events: none;
 }
 .offer-menu-brain {
   position: absolute;
@@ -193,13 +198,6 @@ body.offer-preview-open .offer-dropdown {
     gap: 10px;
   }
   .offer-menu-brain { right: 1%; height: 84%; top: 46%; }
-  .offer-menu-card--erp::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(90deg, #10131466 23%, #1013148c 47%, transparent 76%);
-  }
   .offer-menu-card strong { font-size: clamp(1.6rem, 1.83vw, 2.22rem); max-width: 94%; }
   .offer-menu-description { font-size: clamp(1rem, 1vw, 1.14rem); }
 }

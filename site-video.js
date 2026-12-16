@@ -1,5 +1,6 @@
 (() => {
-  const videos = document.querySelectorAll('video[muted][loop]');
+  // The consultation dialog manages its own playback in home.js.
+  const videos = document.querySelectorAll('video[muted][loop]:not(.talk-video)');
   if (!videos.length) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const visible = new Set();
@@ -24,7 +25,11 @@
     }, { threshold: 0.05 });
     videos.forEach(video => observer.observe(video));
   } else {
-    videos.forEach(video => { visible.add(video); sync(video); });
+    videos.forEach(video => {
+      if (!video.getClientRects().length) return;
+      visible.add(video);
+      sync(video);
+    });
   }
   const syncVisible = () => visible.forEach(sync);
   motion.addEventListener('change', syncVisible);
