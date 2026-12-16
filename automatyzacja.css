@@ -15,10 +15,17 @@ body.automation-page .ai-scroll-line { z-index: 0; opacity: .59; }
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background: url('assets/videos/erp-crm-poster.jpg') var(--hero-position, center) / cover no-repeat;
 }
 .automation-hero__media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.87) 0%, rgba(0,0,0,.68) 48%, rgba(0,0,0,.49) 100%), linear-gradient(0deg, #080808 0%, transparent 20%); }
 .automation-hero__media video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--hero-position, center); }
+.automation-hero__media--systems { --hero-position: 54% 70%; }
+@media (min-width: 1101px) {
+  .automation-hero__media--systems::after {
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.76), rgba(0,0,0,.62) 46%, rgba(0,0,0,.1) 72%),
+      linear-gradient(0deg, #080808, transparent 16%);
+  }
+}
 .automation-hero__inner { padding-block: 170px 130px; }
 .automation-hero__copy { max-width: 900px; }
 .automation-eyebrow { margin: 0 0 25px; color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .15em; line-height: 1.4; }
@@ -145,7 +152,6 @@ body.automation-page .ai-scroll-line { z-index: 0; opacity: .59; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .automation-hero__media video { display: none; }
   body.automation-page .ai-scroll-line { display: none; }
   .automation-button { transition: none; }
 }

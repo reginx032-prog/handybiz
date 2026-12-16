@@ -6,7 +6,6 @@
   color-scheme: dark;
 }
 body.calculator-page main { overflow: clip; }
-.calculator-page .automation-hero__media { background-image: url('assets/videos/calculator-poster.jpg'); }
 @media (min-width: 961px) {
   /* The line crosses the boundary between the calculator and the sliding contact panel. */
   body.calculator-page main { overflow: visible; }
@@ -314,7 +313,6 @@ body.calculator-page .page > nav:not(.nav-hidden) { background: linear-gradient(
   .cost-jump-label { flex-basis: 100%; font-weight: 600; }
   .cost-jump > span:has(strong) { min-width: 0; flex: 1; font-size: .82rem; color: #c9c9c9; }
   .cost-jump strong { display: block; font-size: clamp(.87rem, 3.9vw, 1.05rem); color: var(--cost-gold); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-  .calculator-page .automation-hero__media { --hero-position: 40% center; }
 }
 @media (max-width: 650px) {
   .cost-intro { margin-bottom: 22px; }
